@@ -3,40 +3,37 @@ import BrandButton from "../ui/BrandButton";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden py-16 md:py-24">
+    <section className="relative isolate overflow-hidden py-16 md:py-24">
       <div className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-r from-purple-600/25 via-cyan-500/15 to-pink-500/20 blur-3xl" />
       <div className="pointer-events-none absolute inset-0 -z-10 pp-scan opacity-25" />
 
       <div className="mx-auto max-w-7xl px-6">
-        <div className="mx-auto max-w-4xl text-center">
+        <div className="mx-auto max-w-5xl text-center">
           <div className="mx-auto inline-flex items-center gap-3 rounded-full pp-panel px-5 py-2.5 text-xs font-black tracking-[0.2em] text-cyan-300">
             <span className="pp-live-dot" />
-            PULSEPLAY ONLINE
+            PULSEPLAY GAMING NETWORK
           </div>
 
-          <p className="mt-10 text-xs font-black uppercase tracking-[0.4em] text-purple-300 md:text-sm">
-            Gaming • Streaming • Community
+          <p className="mt-8 text-xs font-black uppercase tracking-[0.4em] text-purple-300 md:text-sm">
+            Gaming • Streaming • News • Community
           </p>
 
-          <h1 className="mt-4 text-6xl font-black leading-none tracking-tight pp-gradient-text sm:text-7xl md:text-9xl">
-            PULSEPLAY
+          <h1 className="mt-4 text-5xl font-black uppercase leading-[0.98] tracking-tight text-white sm:text-6xl md:text-8xl">
+            Enter the{" "}
+            <span className="pp-gradient-text">PulsePlay Network</span>
           </h1>
 
-          <h2 className="mt-5 text-2xl font-black uppercase tracking-[0.12em] text-white md:text-4xl">
-            Your Gaming Command Center
-          </h2>
-
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
-            Come for the games. Stay for the streams, stories, gear, and community.
-            PulsePlay brings it all together in one place.
+            Gaming, streaming, gaming news, gear, and a community built for
+            players. Everything you love about gaming, connected in one place.
           </p>
 
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <NavLink to="/streams">
-              <BrandButton variant="primary">📡 Watch Live</BrandButton>
+            <NavLink to="/games" className="inline-flex justify-center">
+              <BrandButton variant="primary">🎮 Explore Games</BrandButton>
             </NavLink>
-            <NavLink to="/games">
-              <BrandButton variant="secondary">🎮 Explore Games</BrandButton>
+            <NavLink to="/streams" className="inline-flex justify-center">
+              <BrandButton variant="secondary">📡 Watch Veiltactician</BrandButton>
             </NavLink>
           </div>
 
