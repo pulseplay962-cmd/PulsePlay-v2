@@ -12,10 +12,6 @@ export default function Home() {
       <Hero />
 
       <section className="mx-auto max-w-7xl px-6 py-8 md:py-12">
-        <TwitchSection channel="Veiltactician" />
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-8 md:py-12">
         <div className="mb-8">
           <p className="text-xs font-black uppercase tracking-[0.35em] text-cyan-400">
             Discover
@@ -28,6 +24,10 @@ export default function Home() {
           </p>
         </div>
         <FeaturedGames />
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-8 md:py-12">
+        <TwitchSection channel="Veiltactician" />
       </section>
 
       <LatestNews />
