@@ -69,3 +69,9 @@ test("client error tracking does not store raw error messages", () => {
   assert.match(analyticsSource, /CLIENT_ERROR_DEDUPE_MS\s*=\s*10000/);
   assert.doesNotMatch(layoutSource, /event\.message/);
 });
+
+test("public analytics writes use INSERT without requiring public SELECT access", () => {
+  assert.match(analyticsSource, /\.from\("analytics_events"\)\s*\.insert\(payload\)/);
+  assert.doesNotMatch(analyticsSource, /\.upsert\(payload/);
+  assert.match(analyticsSource, /error\?\.code === "23505"/);
+});

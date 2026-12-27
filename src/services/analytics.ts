@@ -209,9 +209,10 @@ function wait(milliseconds: number): Promise<void> {
 }
 
 /*
- * Use the same client-generated primary key for every retry. The database
- * primary key plus upsert(ignoreDuplicates) makes an uncertain retry
- * idempotent without requiring SELECT permission for public visitors.
+ * Use the same client-generated primary key for every retry. A plain INSERT
+ * keeps anonymous tracking compatible with the table's admin-only SELECT
+ * policy. If a retry follows an uncertain successful write, PostgreSQL's
+ * duplicate-primary-key response means the event is already safely stored.
  */
 export async function trackEvent({
   eventType,
@@ -261,10 +262,11 @@ export async function trackEvent({
       async () => {
         const { error } = await supabase
           .from("analytics_events")
-          .upsert(payload, {
-            onConflict: "id",
-            ignoreDuplicates: true,
-          });
+          .insert(payload);
+
+        // The same event ID is reused for retries. A duplicate means an
+        // earlier attempt reached the database, so treat it as acknowledged.
+        if (error?.code === "23505") return null;
 
         return error
           ? { code: error.code, message: error.message }
