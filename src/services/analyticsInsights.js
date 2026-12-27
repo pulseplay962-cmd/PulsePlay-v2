@@ -50,15 +50,17 @@ export function buildAnalyticsInsights(events, now) {
 
     const firstPage = session.pageViews[0];
     const landingPath = firstPage.page_path || "/";
-    const landing = landingPages.get(landingPath) || { sessions: 0, conversions: 0 };
+    const landing = landingPages.get(landingPath) || { sessions: 0, convertedSessions: 0, conversions: 0 };
     landing.sessions += 1;
     landing.conversions += session.conversions;
+    if (session.conversions > 0) landing.convertedSessions += 1;
     landingPages.set(landingPath, landing);
 
     const sourceLabel = getTrafficSource(firstPage);
-    const source = sources.get(sourceLabel) || { sessions: 0, conversions: 0, pageViews: 0 };
+    const source = sources.get(sourceLabel) || { sessions: 0, convertedSessions: 0, conversions: 0, pageViews: 0 };
     source.sessions += 1;
     source.conversions += session.conversions;
+    if (session.conversions > 0) source.convertedSessions += 1;
     source.pageViews += session.pageViews.length;
     sources.set(sourceLabel, source);
 
@@ -68,15 +70,16 @@ export function buildAnalyticsInsights(events, now) {
       if (path[path.length - 1] !== pagePath) path.push(pagePath);
     }
     const journeyLabel = path.length > 4 ? `${path.slice(0, 4).join(" → ")} → …` : path.join(" → ");
-    const journey = journeys.get(journeyLabel) || { sessions: 0, conversions: 0 };
+    const journey = journeys.get(journeyLabel) || { sessions: 0, convertedSessions: 0, conversions: 0 };
     journey.sessions += 1;
     journey.conversions += session.conversions;
+    if (session.conversions > 0) journey.convertedSessions += 1;
     journeys.set(journeyLabel, journey);
   }
 
   const landingPageBreakdown = Array.from(landingPages, ([path, values]) => ({
     path, sessions: values.sessions, conversions: values.conversions,
-    conversionRate: conversionRate(values.conversions, values.sessions),
+    conversionRate: conversionRate(values.convertedSessions, values.sessions),
   })).sort((a, b) => b.sessions - a.sessions).slice(0, 8);
 
   const sourcePerformance = Array.from(sources, ([label, values]) => ({
