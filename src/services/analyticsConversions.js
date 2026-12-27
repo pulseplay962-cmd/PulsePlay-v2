@@ -33,7 +33,7 @@ export function buildConversionBreakdowns(events, now) {
         events: values.events,
         sessions: values.sessions.size,
       }))
-      .sort((a, b) => b.events - a.events);
+      .sort((a, b) => b.events - a.events || a.label.localeCompare(b.label));
   };
 
   const conversionBreakdown = groupEvents(
