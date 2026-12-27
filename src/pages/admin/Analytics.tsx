@@ -31,6 +31,7 @@ type RecentNews = {
 
 
 type TrafficEvent = {
+  event_type: string;
   session_id: string;
   page_path?: string;
   created_at: string;
@@ -58,6 +59,12 @@ type TopPage = {
 type TrafficBreakdown = {
   label: string;
   views: number;
+  sessions: number;
+};
+
+type ConversionBreakdown = {
+  label: string;
+  events: number;
   sessions: number;
 };
 
@@ -108,6 +115,12 @@ export default function Analytics() {
 
   const [sourceBreakdown, setSourceBreakdown] =
     useState<TrafficBreakdown[]>([]);
+
+  const [conversionBreakdown, setConversionBreakdown] =
+    useState<ConversionBreakdown[]>([]);
+
+  const [campaignConversionBreakdown, setCampaignConversionBreakdown] =
+    useState<ConversionBreakdown[]>([]);
 
 
   const [todaySessions, setTodaySessions] =
@@ -326,11 +339,7 @@ export default function Analytics() {
       } = await supabase
         .from("analytics_events")
         .select(
-          "session_id,page_path,created_at,device_category,referrer,utm_source,utm_medium,utm_campaign"
-        )
-        .eq(
-          "event_type",
-          "page_view"
+          "event_type,session_id,page_path,created_at,device_category,referrer,utm_source,utm_medium,utm_campaign"
         )
         .gte(
           "created_at",
@@ -356,7 +365,16 @@ export default function Analytics() {
             []) as TrafficEvent[];
 
 
+        const pageViewEvents = events.filter(
+          (event) => event.event_type === "page_view"
+        );
+
         buildTrafficAnalytics(
+          pageViewEvents,
+          now
+        );
+
+        buildConversionAnalytics(
           events,
           now
         );
@@ -743,6 +761,79 @@ export default function Analytics() {
 
   }
 
+
+  function buildConversionAnalytics(events: TrafficEvent[], now: Date) {
+    const thirtyDayStart = new Date(now);
+    thirtyDayStart.setDate(thirtyDayStart.getDate() - 29);
+
+    const conversionEvents = events.filter((event) =>
+      ["affiliate_click", "community_signup", "feedback_submit"].includes(event.event_type) &&
+      new Date(event.created_at) >= thirtyDayStart
+    );
+
+    const labels: Record<string, string> = {
+      affiliate_click: "Product / Affiliate Clicks",
+      community_signup: "Community Signups",
+      feedback_submit: "Feedback Submissions",
+    };
+
+    const groupEvents = (
+      getLabel: (event: TrafficEvent) => string
+    ): ConversionBreakdown[] => {
+      const groups = new Map<string, { events: number; sessions: Set<string> }>();
+
+      for (const event of conversionEvents) {
+        const label = getLabel(event);
+        const current = groups.get(label) || {
+          events: 0,
+          sessions: new Set<string>(),
+        };
+        current.events += 1;
+        if (event.session_id) current.sessions.add(event.session_id);
+        groups.set(label, current);
+      }
+
+      return Array.from(groups.entries())
+        .map(([label, values]) => ({
+          label,
+          events: values.events,
+          sessions: values.sessions.size,
+        }))
+        .sort((a, b) => b.events - a.events);
+    };
+
+    setConversionBreakdown(
+      groupEvents((event) => labels[event.event_type] || event.event_type)
+    );
+
+    setCampaignConversionBreakdown(
+      groupEvents((event) => {
+        const source = event.utm_source?.trim();
+        const medium = event.utm_medium?.trim();
+        const campaign = event.utm_campaign?.trim();
+
+        if (source) {
+          const sourceLabel = medium ? `${source} / ${medium}` : source;
+          return campaign ? `${sourceLabel} · ${campaign}` : sourceLabel;
+        }
+
+        if (event.referrer) {
+          try {
+            const host = new URL(event.referrer).hostname
+              .replace(/^www\\./i, "")
+              .toLowerCase();
+            if (host && host !== "localhost" && host !== "pulseplay.online") {
+              return host;
+            }
+          } catch {
+            // Invalid referrers are grouped as direct / unknown.
+          }
+        }
+
+        return "Direct / unknown";
+      })
+    );
+  }
 
   useEffect(() => {
 
@@ -1623,6 +1714,49 @@ export default function Analytics() {
         </div>
       </section>
 
+
+      {/* ======================================
+          CONVERSION & ENGAGEMENT TRACKING
+      ======================================= */}
+      <section className="pp-panel p-6">
+        <div className="mb-5">
+          <h2 className="text-2xl font-black text-green-400">🎯 CONVERSION & ENGAGEMENT ACTIONS</h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Confirmed product clicks, community signups, and feedback submissions over the last 30 days.
+          </p>
+        </div>
+
+        {conversionBreakdown.length === 0 ? (
+          <p className="rounded-xl border border-white/10 bg-black/20 p-5 text-sm text-slate-500">
+            No conversion or engagement actions have been recorded yet. New successful signups and feedback submissions will appear here.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {conversionBreakdown.map((item) => (
+              <div key={item.label} className="rounded-xl border border-white/10 bg-black/20 p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{item.label}</p>
+                <p className="mt-2 text-3xl font-black text-white">{item.events}</p>
+                <p className="mt-1 text-xs text-slate-400">{item.sessions} sessions</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-7">
+          <h3 className="text-sm font-black uppercase tracking-wider text-purple-300">Actions by campaign / source</h3>
+          <p className="mt-1 text-xs text-slate-500">Uses first-touch campaign tags when available; older or untagged visits may appear as direct / unknown.</p>
+          <div className="mt-4 space-y-3">
+            {campaignConversionBreakdown.length === 0 ? (
+              <p className="text-sm text-slate-500">Campaign-attributed actions will appear as tracked links bring visitors to the site.</p>
+            ) : campaignConversionBreakdown.map((item) => (
+              <div key={item.label} className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-black/20 px-4 py-3">
+                <span className="min-w-0 truncate text-sm font-semibold text-slate-300">{item.label}</span>
+                <span className="shrink-0 text-sm font-bold text-white">{item.events} actions · {item.sessions} sessions</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* ======================================
           AI PIPELINE + RECENT CONTENT
