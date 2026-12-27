@@ -12,11 +12,14 @@ test("groups landing pages and counts converted sessions once", () => {
     event(),
     event({ page_path: "/games", created_at: "2026-12-27T10:01:00.000Z" }),
     event({ event_type: "affiliate_click", page_path: "/games", created_at: "2026-12-27T10:02:00.000Z" }),
+    event({ event_type: "feedback_submit", page_path: "/games", created_at: "2026-12-27T10:02:30.000Z" }),
     event({ session_id: "session-2", page_path: "/games", created_at: "2026-12-27T11:00:00.000Z" }),
   ], now);
   assert.equal(result.totalSessions, 2);
   assert.equal(result.convertedSessions, 1);
   assert.equal(result.overallConversionRate, 50);
+  assert.equal(result.landingPageBreakdown[0].conversions, 2);
+  assert.equal(result.landingPageBreakdown[0].conversionRate, 100);
   assert.deepEqual(result.landingPageBreakdown[0], { path: "/", sessions: 1, conversions: 1, conversionRate: 100 });
 });
 
