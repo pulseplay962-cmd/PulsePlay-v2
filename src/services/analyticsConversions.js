@@ -46,8 +46,8 @@ export function buildConversionBreakdowns(events, now) {
     const campaign = event.utm_campaign?.trim();
 
     if (source) {
-      const sourceLabel = medium ? \`\${source} / \${medium}\` : source;
-      return campaign ? \`\${sourceLabel} · \${campaign}\` : sourceLabel;
+      const sourceLabel = medium ? `${source} / ${medium}` : source;
+      return campaign ? `${sourceLabel} · ${campaign}` : sourceLabel;
     }
 
     if (event.referrer) {
