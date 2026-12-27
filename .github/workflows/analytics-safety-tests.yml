@@ -9,6 +9,10 @@ on:
       - main
     paths:
       - "src/services/analytics.ts"
+      - "src/services/analyticsMetadata.js"
+      - "src/services/analyticsMetadata.d.ts"
+      - "src/layout/MainLayout.tsx"
+      - "docs/analytics/**"
       - "src/services/analyticsRetry.js"
       - "src/services/analyticsRetry.d.ts"
       - "tests/**"
