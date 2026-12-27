@@ -45,7 +45,7 @@ type TrafficEvent = {
 type DailyTraffic = {
   label: string;
   date: string;
-  visitors: number;
+  sessions: number;
   views: number;
 };
 
@@ -622,10 +622,14 @@ export default function Analytics() {
       buildBreakdown((event) => {
         const campaignSource = event.utm_source?.trim();
         const campaignMedium = event.utm_medium?.trim();
+        const campaignName = event.utm_campaign?.trim();
         if (campaignSource) {
-          return campaignMedium
+          const sourceLabel = campaignMedium
             ? `${campaignSource} / ${campaignMedium}`
             : campaignSource;
+          return campaignName
+            ? `${sourceLabel} · ${campaignName}`
+            : sourceLabel;
         }
 
         if (event.referrer) {
@@ -698,7 +702,7 @@ export default function Analytics() {
         );
 
 
-      const visitors =
+      const sessions =
         new Set(
           dayEvents.map(
             (event) =>
@@ -724,7 +728,7 @@ export default function Analytics() {
         date:
           date.toISOString(),
 
-        visitors,
+        sessions,
 
         views,
 
@@ -1164,7 +1168,7 @@ export default function Analytics() {
                 maxTraffic > 0
                   ? Math.max(
                       4,
-                      (day.visitors /
+                      (day.sessions /
                         maxTraffic) *
                         100
                     )
@@ -1227,7 +1231,7 @@ export default function Analytics() {
                         height:
                           `${visitorHeight}%`,
                       }}
-                      title={`${day.visitors} visitors`}
+                      title={`${day.sessions} sessions`}
                     />
 
                   </div>
