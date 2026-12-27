@@ -1,6 +1,7 @@
 console.log("🔥 COMMUNITY SIGNUP SERVICE LOADED");
 
 import { supabase } from "../lib/supabase";
+import { trackEvent } from "./analytics";
 
 export type CommunitySignup = {
   id?: string;
@@ -33,6 +34,13 @@ export async function submitCommunitySignup(
     console.error("❌ SUPABASE NETWORK SIGNUP ERROR:", error);
     throw error;
   }
+
+  // Record the successful action without sending signup details to analytics.
+  void trackEvent({
+    eventType: "community_signup",
+    contentType: "community",
+    contentTitle: "Player Network Signup",
+  });
 
   console.log("✅ PULSEPLAY NETWORK SIGNUP SUCCESS");
 
