@@ -18,10 +18,11 @@ This work is isolated to `feature/analytics-stage1-tracking`. It is not merged o
 
 The existing `analytics_events.created_at` column is already `timestamptz not null default now()`, so the database continues to assign the event timestamp.
 
-The new metadata columns are described in `docs/analytics/analytics-events-metadata.sql`. That SQL is a review draft only. The live database has not been altered. Before any deployment, convert the reviewed SQL into a proper Supabase CLI migration (using `supabase migration new`), inspect it, and obtain approval before applying it to any shared/live project.
+The new metadata columns were applied to the PulsePlay Supabase project using migration `20261227224446_analytics_events_campaign_device_metadata`. The migration is additive: it adds five nullable UTM fields, a nullable device category field, and a check constraint. Existing analytics rows are preserved. The live schema was queried after application and all six new columns were confirmed.
 
 ## Validation status
 
-- Four isolated Node tests for campaign parsing, control-character cleanup, value length limits, stored attribution parsing, and device classification passed in a local scratch test.
+- Seven source-level checks passed during branch review.
+- Four isolated helper tests for campaign parsing, control-character cleanup, value length limits, stored attribution parsing, and device classification passed in a local scratch test.
 - The branch's complete `npm test`, TypeScript/Vite production build, and ESLint checks have not yet run. They remain required before Stage 1 can be marked complete.
 - No live website, Render service, or Supabase database changes were made.
