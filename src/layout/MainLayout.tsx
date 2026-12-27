@@ -9,7 +9,7 @@ import Footer from "../components/layout/Footer";
 import RelatedAffiliateProducts from "../components/monetization/RelatedAffiliateProducts";
 import PulsePlayAI from "../components/PulsePlayAI";
 
-import { trackPageView } from "../services/analytics";
+import { trackClientError, trackPageView } from "../services/analytics";
 
 
 export default function MainLayout() {
@@ -44,6 +44,27 @@ export default function MainLayout() {
 
   }, [location.pathname]);
 
+  useEffect(() => {
+    const handleWindowError = (event: ErrorEvent) => {
+      // Store only the error class/source, never message text that may contain user data.
+      void trackClientError("window_error", event.error?.name || "Error");
+    };
+
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const errorName = event.reason instanceof Error
+        ? event.reason.name
+        : "UnhandledRejection";
+      void trackClientError("unhandled_rejection", errorName);
+    };
+
+    window.addEventListener("error", handleWindowError);
+    window.addEventListener("unhandledrejection", handleUnhandledRejection);
+
+    return () => {
+      window.removeEventListener("error", handleWindowError);
+      window.removeEventListener("unhandledrejection", handleUnhandledRejection);
+    };
+  }, []);
 
   const showAffiliateRecommendations =
     location.pathname.startsWith("/news/") ||
