@@ -6,6 +6,7 @@ import {
   buildConversionBreakdowns,
   type ConversionBreakdown,
 } from "../../services/analyticsConversions.js";
+import { buildAnalyticsInsights } from "../../services/analyticsInsights.js";
 
 
 type AnalyticsStats = {
@@ -66,6 +67,15 @@ type TrafficBreakdown = {
   sessions: number;
 };
 
+type AnalyticsInsightReport = {
+  totalSessions: number;
+  convertedSessions: number;
+  overallConversionRate: number;
+  landingPageBreakdown: { path: string; sessions: number; conversions: number; conversionRate: number }[];
+  sourcePerformance: { label: string; sessions: number; conversions: number; pageViews: number; conversionRate: number }[];
+  journeyBreakdown: { path: string; sessions: number; conversions: number; conversionRate: number }[];
+};
+
 type MonetizationAnalytics = {
   totalLinks: number;
   totalClicks: number;
@@ -119,6 +129,11 @@ export default function Analytics() {
 
   const [campaignConversionBreakdown, setCampaignConversionBreakdown] =
     useState<ConversionBreakdown[]>([]);
+
+  const [insightReport, setInsightReport] = useState<AnalyticsInsightReport>({
+    totalSessions: 0, convertedSessions: 0, overallConversionRate: 0,
+    landingPageBreakdown: [], sourcePerformance: [], journeyBreakdown: [],
+  });
 
 
   const [todaySessions, setTodaySessions] =
@@ -376,6 +391,8 @@ export default function Analytics() {
           events,
           now
         );
+
+        setInsightReport(buildAnalyticsInsights(events, now));
 
       }
 
@@ -1683,6 +1700,59 @@ export default function Analytics() {
               <div key={item.label} className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-black/20 px-4 py-3">
                 <span className="min-w-0 truncate text-sm font-semibold text-slate-300">{item.label}</span>
                 <span className="shrink-0 text-sm font-bold text-white">{item.events} actions · {item.sessions} sessions</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ======================================
+          STAGE 4: ANALYTICS INSIGHTS
+      ====================================== */}
+      <section className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-black text-cyan-300">🧭 ANALYTICS INSIGHTS</h2>
+          <p className="mt-2 text-sm text-slate-500">Session-based landing pages, source effectiveness, and common visitor journeys over the last 30 days.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="pp-panel p-5"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Sessions with page views</p><p className="mt-2 text-3xl font-black text-white">{insightReport.totalSessions}</p></div>
+          <div className="pp-panel p-5"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Sessions with a tracked action</p><p className="mt-2 text-3xl font-black text-white">{insightReport.convertedSessions}</p></div>
+          <div className="pp-panel p-5"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Session action rate</p><p className="mt-2 text-3xl font-black text-white">{insightReport.overallConversionRate}%</p></div>
+        </div>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <div className="pp-panel p-6">
+            <h3 className="text-xl font-black text-purple-300">🏁 LANDING PAGE PERFORMANCE</h3>
+            <p className="mt-2 text-xs text-slate-500">First page recorded in each session. Actions are attributed to the session, not claimed as caused by that page.</p>
+            <div className="mt-5 space-y-3">
+              {insightReport.landingPageBreakdown.length === 0 ? <p className="text-sm text-slate-500">Landing-page insights will appear as sessions are recorded.</p> : insightReport.landingPageBreakdown.map((item) => (
+                <div key={item.path} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold text-slate-200">{item.path}</span><span className="text-sm text-slate-400">{item.sessions} sessions</span></div>
+                  <p className="mt-1 text-xs text-slate-500">{item.conversions} tracked actions · {item.conversionRate}% of sessions had an action</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="pp-panel p-6">
+            <h3 className="text-xl font-black text-cyan-300">📣 SOURCE EFFECTIVENESS</h3>
+            <p className="mt-2 text-xs text-slate-500">First-touch source comparison. Rates may be unstable with small sample sizes.</p>
+            <div className="mt-5 space-y-3">
+              {insightReport.sourcePerformance.length === 0 ? <p className="text-sm text-slate-500">Source comparisons will appear as attributed sessions are recorded.</p> : insightReport.sourcePerformance.map((item) => (
+                <div key={item.label} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold text-slate-200">{item.label}</span><span className="text-sm text-slate-400">{item.sessions} sessions</span></div>
+                  <p className="mt-1 text-xs text-slate-500">{item.pageViews} page views · {item.conversions} tracked actions · {item.conversionRate}% session action rate</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="pp-panel p-6">
+          <h3 className="text-xl font-black text-pink-300">🧩 COMMON VISITOR JOURNEYS</h3>
+          <p className="mt-2 text-xs text-slate-500">Aggregated page sequences by session. Consecutive duplicate views are collapsed; session IDs and personal form fields are never displayed.</p>
+          <div className="mt-5 space-y-3">
+            {insightReport.journeyBreakdown.length === 0 ? <p className="text-sm text-slate-500">Journey patterns will appear after visitors move between tracked pages.</p> : insightReport.journeyBreakdown.map((item) => (
+              <div key={item.path} className="rounded-lg border border-white/10 bg-black/20 p-4">
+                <p className="break-words font-semibold text-slate-200">{item.path}</p>
+                <p className="mt-1 text-xs text-slate-500">{item.sessions} sessions · {item.conversions} tracked actions · {item.conversionRate}% session action rate</p>
               </div>
             ))}
           </div>
