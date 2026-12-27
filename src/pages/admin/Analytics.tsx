@@ -34,13 +34,18 @@ type TrafficEvent = {
   session_id: string;
   page_path?: string;
   created_at: string;
+  device_category?: "mobile" | "tablet" | "desktop" | "unknown" | null;
+  referrer?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
 };
 
 
 type DailyTraffic = {
   label: string;
   date: string;
-  visitors: number;
+  sessions: number;
   views: number;
 };
 
@@ -48,6 +53,12 @@ type DailyTraffic = {
 type TopPage = {
   path: string;
   views: number;
+};
+
+type TrafficBreakdown = {
+  label: string;
+  views: number;
+  sessions: number;
 };
 
 type MonetizationAnalytics = {
@@ -92,8 +103,14 @@ export default function Analytics() {
   const [topPages, setTopPages] =
     useState<TopPage[]>([]);
 
+  const [deviceBreakdown, setDeviceBreakdown] =
+    useState<TrafficBreakdown[]>([]);
 
-  const [todayVisitors, setTodayVisitors] =
+  const [sourceBreakdown, setSourceBreakdown] =
+    useState<TrafficBreakdown[]>([]);
+
+
+  const [todaySessions, setTodaySessions] =
     useState(0);
 
 
@@ -101,7 +118,7 @@ export default function Analytics() {
     useState(0);
 
 
-  const [sevenDayVisitors, setSevenDayVisitors] =
+  const [sevenDaySessions, setSevenDaySessions] =
     useState(0);
 
 
@@ -109,7 +126,7 @@ export default function Analytics() {
     useState(0);
 
 
-  const [thirtyDayVisitors, setThirtyDayVisitors] =
+  const [thirtyDaySessions, setThirtyDaySessions] =
     useState(0);
 
 
@@ -309,7 +326,7 @@ export default function Analytics() {
       } = await supabase
         .from("analytics_events")
         .select(
-          "session_id,page_path,created_at"
+          "session_id,page_path,created_at,device_category,referrer,utm_source,utm_medium,utm_campaign"
         )
         .eq(
           "event_type",
@@ -453,7 +470,7 @@ export default function Analytics() {
     );
 
 
-    setTodayVisitors(
+    setTodaySessions(
       new Set(
         todayEvents.map(
           (event) =>
@@ -484,7 +501,7 @@ export default function Analytics() {
     );
 
 
-    setSevenDayVisitors(
+    setSevenDaySessions(
       new Set(
         sevenDayEvents.map(
           (event) =>
@@ -510,7 +527,7 @@ export default function Analytics() {
       );
 
 
-    setThirtyDayVisitors(
+    setThirtyDaySessions(
       new Set(
         thirtyDayEvents.map(
           (event) =>
@@ -570,6 +587,67 @@ export default function Analytics() {
       sortedPages
     );
 
+    const buildBreakdown = (
+      getLabel: (event: TrafficEvent) => string
+    ): TrafficBreakdown[] => {
+      const groups = new Map<string, { views: number; sessions: Set<string> }>();
+
+      for (const event of thirtyDayEvents) {
+        const label = getLabel(event);
+        const current = groups.get(label) || { views: 0, sessions: new Set<string>() };
+        current.views += 1;
+        if (event.session_id) current.sessions.add(event.session_id);
+        groups.set(label, current);
+      }
+
+      return Array.from(groups.entries())
+        .map(([label, values]) => ({
+          label,
+          views: values.views,
+          sessions: values.sessions.size,
+        }))
+        .sort((a, b) => b.views - a.views);
+    };
+
+    setDeviceBreakdown(
+      buildBreakdown((event) => {
+        const device = event.device_category || "not_recorded";
+        return device === "not_recorded"
+          ? "Not recorded"
+          : device.charAt(0).toUpperCase() + device.slice(1);
+      })
+    );
+
+    setSourceBreakdown(
+      buildBreakdown((event) => {
+        const campaignSource = event.utm_source?.trim();
+        const campaignMedium = event.utm_medium?.trim();
+        const campaignName = event.utm_campaign?.trim();
+        if (campaignSource) {
+          const sourceLabel = campaignMedium
+            ? `${campaignSource} / ${campaignMedium}`
+            : campaignSource;
+          return campaignName
+            ? `${sourceLabel} · ${campaignName}`
+            : sourceLabel;
+        }
+
+        if (event.referrer) {
+          try {
+            const host = new URL(event.referrer).hostname
+              .replace(/^www\./i, "")
+              .toLowerCase();
+            if (host === "pulseplay.online") return "Internal navigation";
+            if (host && host !== "localhost") return host;
+          } catch {
+            // Invalid referrers are grouped with direct / unknown traffic.
+          }
+        }
+
+        return "Direct / unknown";
+      })
+    );
+
 
     /*
      * ======================================
@@ -624,7 +702,7 @@ export default function Analytics() {
         );
 
 
-      const visitors =
+      const sessions =
         new Set(
           dayEvents.map(
             (event) =>
@@ -650,7 +728,7 @@ export default function Analytics() {
         date:
           date.toISOString(),
 
-        visitors,
+        sessions,
 
         views,
 
@@ -758,8 +836,8 @@ export default function Analytics() {
   }
 
 
-  const affiliateClickRate = thirtyDayVisitors
-    ? (monetization.totalClicks / thirtyDayVisitors) * 100
+  const affiliateClickRate = thirtyDaySessions
+    ? (monetization.totalClicks / thirtyDaySessions) * 100
     : 0;
 
   const revenuePerAffiliateClick = monetization.totalClicks
@@ -888,7 +966,7 @@ export default function Analytics() {
               <p className="mt-1 text-sm text-slate-400">Traffic → affiliate clicks → conversions → reported revenue</p>
             </div>
             <div className="flex flex-wrap gap-4 text-sm">
-              <span className="text-slate-400">Click rate from 30-day visitors: <strong className="text-white">{affiliateClickRate.toFixed(2)}%</strong></span>
+              <span className="text-slate-400">Affiliate clicks per 30-day session: <strong className="text-white">{affiliateClickRate.toFixed(2)}%</strong></span>
               <span className="text-slate-400">Revenue / click: <strong className="text-white">{"$" + revenuePerAffiliateClick.toFixed(4)}</strong></span>
             </div>
           </div>
@@ -931,8 +1009,8 @@ export default function Analytics() {
 
 
           <TrafficCard
-            title="Visitors Today"
-            value={todayVisitors}
+            title="Sessions Today"
+            value={todaySessions}
             icon="👥"
             color="cyan"
             loading={loading}
@@ -949,8 +1027,8 @@ export default function Analytics() {
 
 
           <TrafficCard
-            title="7-Day Visitors"
-            value={sevenDayVisitors}
+            title="7-Day Sessions"
+            value={sevenDaySessions}
             icon="📈"
             color="green"
             loading={loading}
@@ -967,8 +1045,8 @@ export default function Analytics() {
 
 
           <TrafficCard
-            title="30-Day Visitors"
-            value={thirtyDayVisitors}
+            title="30-Day Sessions"
+            value={thirtyDaySessions}
             icon="📅"
             color="pink"
             loading={loading}
@@ -1051,7 +1129,7 @@ export default function Analytics() {
 
               <span className="h-2 w-2 rounded-full bg-purple-400" />
 
-              Visitors
+              Sessions
 
             </span>
 
@@ -1086,11 +1164,11 @@ export default function Analytics() {
                 );
 
 
-              const visitorHeight =
+              const sessionHeight =
                 maxTraffic > 0
                   ? Math.max(
                       4,
-                      (day.visitors /
+                      (day.sessions /
                         maxTraffic) *
                         100
                     )
@@ -1151,9 +1229,9 @@ export default function Analytics() {
                       "
                       style={{
                         height:
-                          `${visitorHeight}%`,
+                          `${sessionHeight}%`,
                       }}
-                      title={`${day.visitors} visitors`}
+                      title={`${day.sessions} sessions`}
                     />
 
                   </div>
@@ -1494,6 +1572,59 @@ export default function Analytics() {
 
 
       {/* ======================================
+          DEVICE + TRAFFIC SOURCES
+      ======================================= */}
+
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="pp-panel p-6">
+          <h2 className="text-2xl font-black text-cyan-400">📱 DEVICE BREAKDOWN</h2>
+          <p className="mt-2 text-sm text-slate-500">Page views by device category over the last 30 days.</p>
+          <div className="mt-6 space-y-5">
+            {deviceBreakdown.length === 0 ? (
+              <p className="text-sm text-slate-500">No device data available yet.</p>
+            ) : deviceBreakdown.map((item) => {
+              const maxViews = deviceBreakdown[0]?.views || 1;
+              return (
+                <div key={item.label}>
+                  <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                    <span className="font-bold text-slate-300">{item.label}</span>
+                    <span className="text-slate-400">{item.views} views · {item.sessions} sessions</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-white/5">
+                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500" style={{ width: `${(item.views / maxViews) * 100}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="pp-panel p-6">
+          <h2 className="text-2xl font-black text-purple-400">🌐 TRAFFIC SOURCES</h2>
+          <p className="mt-2 text-sm text-slate-500">Campaign tags and referring websites over the last 30 days.</p>
+          <div className="mt-6 space-y-5">
+            {sourceBreakdown.length === 0 ? (
+              <p className="text-sm text-slate-500">No traffic-source data available yet.</p>
+            ) : sourceBreakdown.map((item) => {
+              const maxViews = sourceBreakdown[0]?.views || 1;
+              return (
+                <div key={item.label}>
+                  <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                    <span className="font-bold text-slate-300">{item.label}</span>
+                    <span className="text-slate-400">{item.views} views · {item.sessions} sessions</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-white/5">
+                    <div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500" style={{ width: `${(item.views / maxViews) * 100}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+
+      {/* ======================================
           AI PIPELINE + RECENT CONTENT
       ======================================= */}
 
@@ -1756,9 +1887,9 @@ export default function Analytics() {
             icon="👥"
             title="Audience"
             text={
-              todayVisitors > 0
-                ? `${todayVisitors} unique visitor${todayVisitors === 1 ? "" : "s"} recorded today.`
-                : "Visitor data will appear as people visit PulsePlay."
+              todaySessions > 0
+                ? `${todaySessions} session${todaySessions === 1 ? "" : "s"} recorded today.`
+                : "Session data will appear as people visit PulsePlay."
             }
           />
 
