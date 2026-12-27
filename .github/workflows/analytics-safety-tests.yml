@@ -18,6 +18,9 @@ on:
       - "src/services/analyticsInsights.js"
       - "src/services/analyticsInsights.d.ts"
       - "src/services/analyticsConversions.js"
+      - "src/services/analyticsPerformance.js"
+      - "src/services/analyticsPerformance.d.ts"
+      - "src/pages/admin/AnalyticsPerformance.tsx"
       - "src/pages/admin/Analytics.tsx"
       - "tests/**"
       - "package.json"
@@ -50,5 +53,9 @@ jobs:
           src/services/analyticsInsights.js
           src/services/analyticsInsights.d.ts
           src/services/analyticsConversions.js
+          src/services/analyticsPerformance.js
+          src/services/analyticsPerformance.d.ts
+          src/pages/admin/AnalyticsPerformance.tsx
           src/pages/admin/Analytics.tsx
           tests/analytics-insights.test.mjs
+          tests/analytics-performance.test.mjs
