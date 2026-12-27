@@ -1,10 +1,24 @@
 import { supabase } from "../lib/supabase";
 import { retryAnalyticsWrite } from "./analyticsRetry.js";
+import {
+  getDeviceCategory,
+  hasCampaignMetadata,
+  parseStoredCampaignMetadata,
+  readCampaignParams,
+  type CampaignMetadata,
+} from "./analyticsMetadata.js";
 
 console.log("🔥 PULSEPLAY ANALYTICS SERVICE LOADED");
 
-const SESSION_KEY =
-  "pulseplay_analytics_session";
+const SESSION_KEY = "pulseplay_analytics_session";
+const CAMPAIGN_SESSION_KEY = "pulseplay_analytics_campaign";
+const PAGE_VIEW_DEDUPE_MS = 1500;
+const CLIENT_ERROR_DEDUPE_MS = 10000;
+
+let fallbackSessionId: string | null = null;
+let firstTouchCampaign: CampaignMetadata | null = null;
+let lastPageView: { path: string; timestamp: number } | null = null;
+const recentClientErrors = new Map<string, number>();
 
 
 /*
@@ -111,41 +125,52 @@ function generateSessionId(): string {
 
 
 function getSessionId(): string {
+  if (fallbackSessionId) return fallbackSessionId;
 
   try {
-
-    const existing =
-      sessionStorage.getItem(
-        SESSION_KEY
-      );
-
-
+    const existing = sessionStorage.getItem(SESSION_KEY);
     if (existing) {
-
+      fallbackSessionId = existing;
       return existing;
-
     }
 
-
-    const newSession =
-      generateSessionId();
-
-
-    sessionStorage.setItem(
-      SESSION_KEY,
-      newSession
-    );
-
-
-    return newSession;
-
-
+    fallbackSessionId = generateSessionId();
+    sessionStorage.setItem(SESSION_KEY, fallbackSessionId);
+    return fallbackSessionId;
   } catch {
+    // Keep one in-memory ID for the lifetime of this page if storage is blocked.
+    fallbackSessionId = generateSessionId();
+    return fallbackSessionId;
+  }
+}
 
-    return generateSessionId();
+function getCampaignMetadata(): CampaignMetadata {
+  if (firstTouchCampaign) return firstTouchCampaign;
 
+  try {
+    const stored = parseStoredCampaignMetadata(
+      sessionStorage.getItem(CAMPAIGN_SESSION_KEY),
+    );
+    if (stored && hasCampaignMetadata(stored)) {
+      firstTouchCampaign = stored;
+      return stored;
+    }
+  } catch {
+    // Storage can be unavailable in privacy-restricted browser contexts.
   }
 
+  const current = readCampaignParams(window.location.search);
+  firstTouchCampaign = current;
+
+  if (hasCampaignMetadata(current)) {
+    try {
+      sessionStorage.setItem(CAMPAIGN_SESSION_KEY, JSON.stringify(current));
+    } catch {
+      // In-memory first-touch attribution remains available for this page.
+    }
+  }
+
+  return current;
 }
 
 
@@ -213,6 +238,8 @@ export async function trackEvent({
       content_title: contentTitle || null,
       referrer,
       user_agent: userAgent,
+      device_category: getDeviceCategory(userAgent || ""),
+      ...getCampaignMetadata(),
     };
 
     console.debug("📊 PULSEPLAY ANALYTICS EVENT:", {
@@ -291,45 +318,52 @@ export async function trackEvent({
  */
 
 export async function trackPageView(
-
   pagePath?: string,
-
   options?: {
-
     contentType?: string;
-
     contentId?: string;
-
     contentTitle?: string;
+  },
+) {
+  const path = pagePath || window.location.pathname;
+  const now = Date.now();
 
+  // React StrictMode can replay mount effects in development. Ignore only
+  // an immediate duplicate for the same path; later visits still count.
+  if (
+    lastPageView?.path === path &&
+    now - lastPageView.timestamp < PAGE_VIEW_DEDUPE_MS
+  ) {
+    return null;
   }
 
-) {
-
+  lastPageView = { path, timestamp: now };
 
   return trackEvent({
-
-    eventType:
-      "page_view",
-
-    pagePath:
-      pagePath ||
-      window.location.pathname,
-
-    pageTitle:
-      document.title,
-
-    contentType:
-      options?.contentType,
-
-    contentId:
-      options?.contentId,
-
-    contentTitle:
-      options?.contentTitle,
-
+    eventType: "page_view",
+    pagePath: path,
+    pageTitle: document.title,
+    contentType: options?.contentType,
+    contentId: options?.contentId,
+    contentTitle: options?.contentTitle,
   });
+}
 
+export function trackClientError(source: string, errorName: string) {
+  const safeSource = source.slice(0, 40);
+  const safeName = errorName.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 80) || "Error";
+  const key = `${safeSource}:${safeName}`;
+  const now = Date.now();
+  const previous = recentClientErrors.get(key) || 0;
+
+  if (now - previous < CLIENT_ERROR_DEDUPE_MS) return null;
+  recentClientErrors.set(key, now);
+
+  return trackEvent({
+    eventType: "client_error",
+    contentType: safeSource,
+    contentTitle: safeName,
+  });
 }
 
 
