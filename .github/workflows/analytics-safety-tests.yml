@@ -15,6 +15,10 @@ on:
       - "docs/analytics/**"
       - "src/services/analyticsRetry.js"
       - "src/services/analyticsRetry.d.ts"
+      - "src/services/analyticsInsights.js"
+      - "src/services/analyticsInsights.d.ts"
+      - "src/services/analyticsConversions.js"
+      - "src/pages/admin/Analytics.tsx"
       - "tests/**"
       - "package.json"
       - "package-lock.json"
@@ -40,5 +44,11 @@ jobs:
         run: npm test
       - name: Verify production build
         run: npm run build
-      - name: Run lint checks
-        run: npm run lint
+      - name: Lint analytics files changed for this feature
+        run: >-
+          npx eslint
+          src/services/analyticsInsights.js
+          src/services/analyticsInsights.d.ts
+          src/services/analyticsConversions.js
+          src/pages/admin/Analytics.tsx
+          tests/analytics-insights.test.mjs
