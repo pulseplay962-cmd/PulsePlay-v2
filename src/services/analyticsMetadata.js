@@ -9,7 +9,7 @@ export const CAMPAIGN_KEYS = [
 export function readCampaignParams(search) {
   const params = new URLSearchParams(search);
   return CAMPAIGN_KEYS.reduce((result, key) => {
-    const value = params.get(key)?.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 200);
+    const value = params.get(key)?.replace(/[\x00-\x1F\x7F]/g, "").trim().slice(0, 200);
     result[key] = value || null;
     return result;
   }, {
@@ -29,7 +29,7 @@ export function parseStoredCampaignMetadata(raw) {
     return CAMPAIGN_KEYS.reduce((result, key) => {
       const value = parsed[key];
       result[key] = typeof value === "string"
-        ? value.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 200) || null
+        ? value.replace(/[\x00-\x1F\x7F]/g, "").trim().slice(0, 200) || null
         : null;
       return result;
     }, {
