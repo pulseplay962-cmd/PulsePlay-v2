@@ -1,6 +1,6 @@
--- Stage 1 analytics metadata migration draft.
--- Apply only through the normal Supabase migration/review process after approval.
--- This file is documentation only; it has NOT been run against the live project.
+-- Stage 1 analytics metadata migration source.
+-- Applied to the PulsePlay Supabase project as migration:
+-- 20261227224446_analytics_events_campaign_device_metadata.
 
 alter table public.analytics_events
   add column if not exists utm_source text,
