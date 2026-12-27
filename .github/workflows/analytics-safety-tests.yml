@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "test/analytics-retry-safety"
+      - "feature/analytics-stage1-tracking"
   pull_request:
     branches:
       - main
