@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 
 import { supabase } from "../../lib/supabase";
 import { getMonetizationStats } from "../../services/monetization";
+import {
+  buildConversionBreakdowns,
+  type ConversionBreakdown,
+} from "../../services/analyticsConversions.js";
 
 
 type AnalyticsStats = {
@@ -59,12 +63,6 @@ type TopPage = {
 type TrafficBreakdown = {
   label: string;
   views: number;
-  sessions: number;
-};
-
-type ConversionBreakdown = {
-  label: string;
-  events: number;
   sessions: number;
 };
 
@@ -763,76 +761,9 @@ export default function Analytics() {
 
 
   function buildConversionAnalytics(events: TrafficEvent[], now: Date) {
-    const thirtyDayStart = new Date(now);
-    thirtyDayStart.setDate(thirtyDayStart.getDate() - 29);
-
-    const conversionEvents = events.filter((event) =>
-      ["affiliate_click", "community_signup", "feedback_submit"].includes(event.event_type) &&
-      new Date(event.created_at) >= thirtyDayStart
-    );
-
-    const labels: Record<string, string> = {
-      affiliate_click: "Product / Affiliate Clicks",
-      community_signup: "Community Signups",
-      feedback_submit: "Feedback Submissions",
-    };
-
-    const groupEvents = (
-      getLabel: (event: TrafficEvent) => string
-    ): ConversionBreakdown[] => {
-      const groups = new Map<string, { events: number; sessions: Set<string> }>();
-
-      for (const event of conversionEvents) {
-        const label = getLabel(event);
-        const current = groups.get(label) || {
-          events: 0,
-          sessions: new Set<string>(),
-        };
-        current.events += 1;
-        if (event.session_id) current.sessions.add(event.session_id);
-        groups.set(label, current);
-      }
-
-      return Array.from(groups.entries())
-        .map(([label, values]) => ({
-          label,
-          events: values.events,
-          sessions: values.sessions.size,
-        }))
-        .sort((a, b) => b.events - a.events);
-    };
-
-    setConversionBreakdown(
-      groupEvents((event) => labels[event.event_type] || event.event_type)
-    );
-
-    setCampaignConversionBreakdown(
-      groupEvents((event) => {
-        const source = event.utm_source?.trim();
-        const medium = event.utm_medium?.trim();
-        const campaign = event.utm_campaign?.trim();
-
-        if (source) {
-          const sourceLabel = medium ? `${source} / ${medium}` : source;
-          return campaign ? `${sourceLabel} · ${campaign}` : sourceLabel;
-        }
-
-        if (event.referrer) {
-          try {
-            const host = new URL(event.referrer).hostname
-              .replace(/^www\\./i, "")
-              .toLowerCase();
-            if (host && host !== "localhost" && host !== "pulseplay.online") {
-              return host;
-            }
-          } catch {
-            // Invalid referrers are grouped as direct / unknown.
-          }
-        }
-
-        return "Direct / unknown";
-      })
-    );
+    const breakdowns = buildConversionBreakdowns(events, now);
+    setConversionBreakdown(breakdowns.conversionBreakdown);
+    setCampaignConversionBreakdown(breakdowns.campaignConversionBreakdown);
   }
 
   useEffect(() => {
