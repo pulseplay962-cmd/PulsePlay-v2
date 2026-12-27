@@ -29,9 +29,9 @@ test("counts only supported conversion actions within the last 30 days", () => {
   ], now);
 
   assert.deepEqual(result.conversionBreakdown, [
-    { label: "Product / Affiliate Clicks", events: 1, sessions: 1 },
     { label: "Community Signups", events: 1, sessions: 1 },
     { label: "Feedback Submissions", events: 1, sessions: 1 },
+    { label: "Product / Affiliate Clicks", events: 1, sessions: 1 },
   ]);
 });
 
@@ -56,8 +56,8 @@ test("uses referrer hostname or direct / unknown when campaign tags are absent",
   ], now);
 
   assert.deepEqual(result.campaignConversionBreakdown, [
-    { label: "example.com", events: 1, sessions: 1 },
     { label: "Direct / unknown", events: 2, sessions: 2 },
+    { label: "example.com", events: 1, sessions: 1 },
   ]);
 });
 
