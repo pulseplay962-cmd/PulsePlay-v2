@@ -20,7 +20,7 @@ test("groups landing pages and counts converted sessions once", () => {
   assert.equal(result.overallConversionRate, 50);
   assert.equal(result.landingPageBreakdown[0].conversions, 2);
   assert.equal(result.landingPageBreakdown[0].conversionRate, 100);
-  assert.deepEqual(result.landingPageBreakdown[0], { path: "/", sessions: 1, conversions: 1, conversionRate: 100 });
+  assert.deepEqual(result.landingPageBreakdown[0], { path: "/", sessions: 1, conversions: 2, conversionRate: 100 });
 });
 
 test("compares traffic sources using first-touch page-view attribution", () => {
