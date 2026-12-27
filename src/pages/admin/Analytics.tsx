@@ -110,7 +110,7 @@ export default function Analytics() {
     useState<TrafficBreakdown[]>([]);
 
 
-  const [todaySessions, setTodayVisitors] =
+  const [todaySessions, setTodaySessions] =
     useState(0);
 
 
@@ -118,7 +118,7 @@ export default function Analytics() {
     useState(0);
 
 
-  const [sevenDaySessions, setSevenDayVisitors] =
+  const [sevenDaySessions, setSevenDaySessions] =
     useState(0);
 
 
@@ -126,7 +126,7 @@ export default function Analytics() {
     useState(0);
 
 
-  const [thirtyDaySessions, setThirtyDayVisitors] =
+  const [thirtyDaySessions, setThirtyDaySessions] =
     useState(0);
 
 
@@ -470,7 +470,7 @@ export default function Analytics() {
     );
 
 
-    setTodayVisitors(
+    setTodaySessions(
       new Set(
         todayEvents.map(
           (event) =>
@@ -501,7 +501,7 @@ export default function Analytics() {
     );
 
 
-    setSevenDayVisitors(
+    setSevenDaySessions(
       new Set(
         sevenDayEvents.map(
           (event) =>
@@ -527,7 +527,7 @@ export default function Analytics() {
       );
 
 
-    setThirtyDayVisitors(
+    setThirtyDaySessions(
       new Set(
         thirtyDayEvents.map(
           (event) =>
@@ -635,7 +635,7 @@ export default function Analytics() {
         if (event.referrer) {
           try {
             const host = new URL(event.referrer).hostname
-              .replace(/^www\\./i, "")
+              .replace(/^www\./i, "")
               .toLowerCase();
             if (host === "pulseplay.online") return "Internal navigation";
             if (host && host !== "localhost") return host;
@@ -1164,7 +1164,7 @@ export default function Analytics() {
                 );
 
 
-              const visitorHeight =
+              const sessionHeight =
                 maxTraffic > 0
                   ? Math.max(
                       4,
@@ -1229,7 +1229,7 @@ export default function Analytics() {
                       "
                       style={{
                         height:
-                          `${visitorHeight}%`,
+                          `${sessionHeight}%`,
                       }}
                       title={`${day.sessions} sessions`}
                     />
