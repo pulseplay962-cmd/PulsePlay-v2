@@ -8,17 +8,17 @@ const analyticsSource = readFileSync(
   "utf8",
 );
 
-test("analytics service reuses one event id and configures duplicate-safe upsert", () => {
-  // This is a source-contract test: it verifies the production service wiring
-  // without importing the app's Supabase client or contacting any database.
+test("analytics service reuses one event id and uses an RLS-compatible insert", () => {
+  // Verify the public tracking write does not depend on SELECT permission.
   assert.match(analyticsSource, /const eventId = generateEventId\(\);/);
   assert.match(analyticsSource, /const payload = \{[\s\S]*?id:\s*eventId,/);
   assert.match(
     analyticsSource,
-    /retryAnalyticsWrite\(\s*async\s*\(\)\s*=>\s*\{[\s\S]*?\.upsert\(payload,\s*\{\s*onConflict:\s*"id",\s*ignoreDuplicates:\s*true,\s*\}\)/,
+    /retryAnalyticsWrite\(\s*async\s*\(\)\s*=>\s*\{[\s\S]*?\.from\("analytics_events"\)\s*\.insert\(payload\)/,
   );
+  assert.match(analyticsSource, /error\?\.code === "23505"/);
+  assert.doesNotMatch(analyticsSource, /\.upsert\(payload/);
 });
-
 test("retries a failed write and succeeds on the next attempt", async () => {
   const eventIds = [];
   const waits = [];
