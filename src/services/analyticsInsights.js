@@ -10,7 +10,7 @@ function getTrafficSource(event) {
   }
   if (event.referrer) {
     try {
-      const host = new URL(event.referrer).hostname.replace(/^www\\./i, "").toLowerCase();
+      const host = new URL(event.referrer).hostname.replace(/^www\./i, "").toLowerCase();
       if (host && host !== "localhost" && host !== "pulseplay.online") return host;
     } catch {
       // Invalid or unavailable referrers are unattributed.
