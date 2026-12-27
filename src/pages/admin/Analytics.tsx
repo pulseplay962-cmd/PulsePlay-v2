@@ -7,6 +7,8 @@ import {
   type ConversionBreakdown,
 } from "../../services/analyticsConversions.js";
 import { buildAnalyticsInsights } from "../../services/analyticsInsights.js";
+import { buildAnalyticsPerformance, type AnalyticsPerformanceReport } from "../../services/analyticsPerformance.js";
+import AnalyticsPerformance from "./AnalyticsPerformance";
 
 
 type AnalyticsStats = {
@@ -134,6 +136,10 @@ export default function Analytics() {
     totalSessions: 0, convertedSessions: 0, overallConversionRate: 0,
     landingPageBreakdown: [], sourcePerformance: [], journeyBreakdown: [],
   });
+
+  const [performanceReport, setPerformanceReport] = useState<AnalyticsPerformanceReport>(() =>
+    buildAnalyticsPerformance([], new Date())
+  );
 
 
   const [todaySessions, setTodaySessions] =
@@ -337,13 +343,9 @@ export default function Analytics() {
       const now = new Date();
 
 
-      const thirtyDaysAgo =
-        new Date(now);
-
-
-      thirtyDaysAgo.setDate(
-        thirtyDaysAgo.getDate() - 29
-      );
+      const sixtyDaysAgo = new Date(now);
+      sixtyDaysAgo.setHours(0, 0, 0, 0);
+      sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 59);
 
 
       const {
@@ -356,7 +358,7 @@ export default function Analytics() {
         )
         .gte(
           "created_at",
-          thirtyDaysAgo.toISOString()
+          sixtyDaysAgo.toISOString()
         )
         .order("created_at", {
           ascending: true,
@@ -393,6 +395,7 @@ export default function Analytics() {
         );
 
         setInsightReport(buildAnalyticsInsights(events, now));
+        setPerformanceReport(buildAnalyticsPerformance(events, now));
 
       }
 
@@ -1093,6 +1096,8 @@ export default function Analytics() {
 
       </section>
 
+
+      <AnalyticsPerformance report={performanceReport} loading={loading} />
 
       {/* ======================================
           7 DAY TRAFFIC
