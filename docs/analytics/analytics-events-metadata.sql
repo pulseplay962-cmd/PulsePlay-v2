@@ -10,12 +10,23 @@ alter table public.analytics_events
   add column if not exists utm_content text,
   add column if not exists device_category text;
 
-alter table public.analytics_events
-  add constraint analytics_events_device_category_check
-  check (
-    device_category is null
-    or device_category in ('mobile', 'tablet', 'desktop', 'unknown')
-  );
+do $
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'analytics_events_device_category_check'
+      and conrelid = 'public.analytics_events'::regclass
+  ) then
+    alter table public.analytics_events
+      add constraint analytics_events_device_category_check
+      check (
+        device_category is null
+        or device_category in ('mobile', 'tablet', 'desktop', 'unknown')
+      );
+  end if;
+end
+$;
 
 comment on column public.analytics_events.utm_source is 'First-touch UTM source for the current browser session.';
 comment on column public.analytics_events.utm_medium is 'First-touch UTM medium for the current browser session.';
