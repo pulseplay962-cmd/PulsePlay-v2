@@ -84,12 +84,12 @@ export function buildAnalyticsInsights(events, now) {
 
   const sourcePerformance = Array.from(sources, ([label, values]) => ({
     label, sessions: values.sessions, conversions: values.conversions, pageViews: values.pageViews,
-    conversionRate: conversionRate(values.conversions, values.sessions),
+    conversionRate: conversionRate(values.convertedSessions, values.sessions),
   })).sort((a, b) => b.sessions - a.sessions);
 
   const journeyBreakdown = Array.from(journeys, ([path, values]) => ({
     path, sessions: values.sessions, conversions: values.conversions,
-    conversionRate: conversionRate(values.conversions, values.sessions),
+    conversionRate: conversionRate(values.convertedSessions, values.sessions),
   })).sort((a, b) => b.sessions - a.sessions).slice(0, 8);
 
   const sessionsWithPages = Array.from(sessions.values()).filter((session) => session.pageViews.length);
