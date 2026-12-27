@@ -785,33 +785,30 @@ export default function Analytics() {
 
   useEffect(() => {
 
-
-    loadAnalytics();
-
+    // Defer the initial load so its loading-state update happens after this effect.
+    const initialLoad = window.setTimeout(() => {
+      void loadAnalytics();
+    }, 0);
 
     const refreshAfterPublish = () => {
-
-      loadAnalytics();
-
+      void loadAnalytics();
     };
-
 
     window.addEventListener(
       "pulseplay:ai-published",
       refreshAfterPublish
     );
 
-
     return () => {
-
+      window.clearTimeout(initialLoad);
       window.removeEventListener(
         "pulseplay:ai-published",
         refreshAfterPublish
       );
-
     };
 
-
+    // loadAnalytics only uses stable state setters and imported services.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 
