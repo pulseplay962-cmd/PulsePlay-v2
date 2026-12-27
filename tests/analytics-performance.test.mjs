@@ -13,7 +13,7 @@ test("compares current and previous 7-day and 30-day windows", () => {
     event("page_view", "previous-b", "2026-12-19T10:00:00.000Z"),
     event("affiliate_click", "current-a", "2026-12-27T10:01:00.000Z"),
     event("community_signup", "current-b", "2026-12-26T10:01:00.000Z"),
-    event("feedback_submit", "previous-a", "2026-12-20T10:01:00.000Z"),
+    event("feedback_submit", "previous-a", "2026-11-20T10:01:00.000Z"),
   ];
   const result = buildAnalyticsPerformance(events, now);
   assert.equal(result.current7.sessions, 2);
