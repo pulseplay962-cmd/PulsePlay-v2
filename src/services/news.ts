@@ -254,27 +254,60 @@ export async function getNewsBySlug(
 // Add News
 // ================================
 
+function normalizeManualNewsTitle(value:string){
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g," ")
+        .trim()
+        .replace(/\\s+/g," ");
+}
+
+function normalizeManualNewsUrl(value?:string | null){
+    return String(value || "").trim().replace(/\\/$/,"").toLowerCase();
+}
+
 export async function addNews(
     article:Omit<NewsArticle,"id">
 ){
 
-    const {data,error}=
+    const {data:existing,error:lookupError}=await supabase
+        .from("news")
+        .select("id,title,slug,source_url")
+        .limit(2000);
 
-        await supabase
-            .from("news")
-            .insert([
-                article
-            ])
-            .select()
-            .single();
-
-
-    if(error){
-
-        throw error;
-
+    if(lookupError){
+        throw new Error("Unable to check existing articles for duplicates. Nothing was saved.");
     }
 
+    const titleKey=normalizeManualNewsTitle(article.title);
+    const slugKey=String(article.slug || "").trim().toLowerCase();
+    const sourceKey=normalizeManualNewsUrl(article.source_url);
+
+    const duplicate=(existing || []).find((item:any)=>{
+        const existingTitle=normalizeManualNewsTitle(item.title || "");
+        const existingSlug=String(item.slug || "").trim().toLowerCase();
+        const existingSource=normalizeManualNewsUrl(item.source_url);
+        return (titleKey && existingTitle===titleKey) ||
+            (slugKey && existingSlug===slugKey) ||
+            (sourceKey && existingSource===sourceKey);
+    });
+
+    if(duplicate){
+        const reason=sourceKey && normalizeManualNewsUrl(duplicate.source_url)===sourceKey
+            ? "An article with this source URL already exists."
+            : "An article with this title or slug already exists.";
+        throw new Error(reason + " Review the existing article before adding another copy.");
+    }
+
+    const {data,error}=await supabase
+        .from("news")
+        .insert([article])
+        .select()
+        .single();
+
+    if(error){
+        throw error;
+    }
 
     return data as NewsArticle;
 
