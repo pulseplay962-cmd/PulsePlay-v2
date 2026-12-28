@@ -300,7 +300,7 @@ export default function News() {
   }, [articles]);
 
   const guideArticleCount = useMemo(() => {
-    const guideTerms = /\\b(guide|guides|tips|walkthrough|walkthroughs|how[- ]to|beginner|strategy|strategies)\\b/i;
+    const guideTerms = /\b(guide|guides|tips|walkthrough|walkthroughs|how[- ]to|beginner|strategy|strategies)\b/i;
     return articles.filter((article) =>
       guideTerms.test([article.title, article.excerpt, article.category].filter(Boolean).join(" "))
     ).length;
@@ -308,7 +308,7 @@ export default function News() {
 
   const filteredArticles = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const guideTerms = /\\b(guide|guides|tips|walkthrough|walkthroughs|how[- ]to|beginner|strategy|strategies)\\b/i;
+    const guideTerms = /\b(guide|guides|tips|walkthrough|walkthroughs|how[- ]to|beginner|strategy|strategies)\b/i;
 
     return articles.filter((article) => {
       const articleCategory =
