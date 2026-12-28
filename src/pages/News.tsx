@@ -252,6 +252,7 @@ export default function News() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "featured">("newest");
   const [visibleCount, setVisibleCount] = useState(12);
 
   function openNewsSearch() {
@@ -329,18 +330,32 @@ export default function News() {
     });
   }, [articles, category, search]);
 
+  const sortedArticles = useMemo(() => {
+    return [...filteredArticles].sort((a, b) => {
+      if (sortBy === "featured" && a.featured !== b.featured) {
+        return a.featured ? -1 : 1;
+      }
+
+      const dateA = getArticleDate(a);
+      const dateB = getArticleDate(b);
+      const timeA = dateA ? new Date(dateA).getTime() : 0;
+      const timeB = dateB ? new Date(dateB).getTime() : 0;
+      const validA = Number.isNaN(timeA) ? 0 : timeA;
+      const validB = Number.isNaN(timeB) ? 0 : timeB;
+
+      return sortBy === "oldest" ? validA - validB : validB - validA;
+    });
+  }, [filteredArticles, sortBy]);
+
   const featuredArticle =
-  filteredArticles.find(
-    (article) => article.featured === true
-  ) || filteredArticles[0];
+    sortedArticles.find((article) => article.featured === true) ||
+    sortedArticles[0];
 
-const secondaryArticles = filteredArticles
-  .filter((article) => article.id !== featuredArticle?.id)
-  .slice(0, visibleCount);
-
-const hasMoreArticles = filteredArticles.filter(
-  (article) => article.id !== featuredArticle?.id
-).length > visibleCount;
+  const secondaryArticleList = sortedArticles.filter(
+    (article) => article.id !== featuredArticle?.id
+  );
+  const secondaryArticles = secondaryArticleList.slice(0, visibleCount);
+  const hasMoreArticles = secondaryArticleList.length > visibleCount;
 
   if (loading) {
     return (
@@ -677,13 +692,30 @@ const hasMoreArticles = filteredArticles.filter(
                 </h2>
               </div>
 
-              <p className="text-xs font-black uppercase tracking-widest text-slate-600">
-                {filteredArticles.length}{" "}
-                {filteredArticles.length === 1
-                  ? "TRANSMISSION"
-                  : "TRANSMISSIONS"}{" "}
-                MATCHED
-              </p>
+              <div className="flex flex-col gap-3 sm:items-end">
+                <p className="text-xs font-black uppercase tracking-widest text-slate-600">
+                  {filteredArticles.length}{" "}
+                  {filteredArticles.length === 1
+                    ? "TRANSMISSION"
+                    : "TRANSMISSIONS"}{" "}
+                  MATCHED
+                </p>
+                <label className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  Sort feed
+                  <select
+                    value={sortBy}
+                    onChange={(event) => {
+                      setSortBy(event.target.value as "newest" | "oldest" | "featured");
+                      setVisibleCount(12);
+                    }}
+                    className="rounded-lg border border-cyan-500/20 bg-[#0d1324] px-3 py-2 text-xs font-bold normal-case tracking-normal text-white outline-none focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/10"
+                  >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="featured">Featured first</option>
+                  </select>
+                </label>
+              </div>
             </div>
 
             {filteredArticles.length > 0 ? (
