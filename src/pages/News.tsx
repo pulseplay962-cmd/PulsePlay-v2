@@ -253,6 +253,7 @@ export default function News() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "featured">("newest");
+  const [contentFocus, setContentFocus] = useState<"all" | "guides">("all");
   const [visibleCount, setVisibleCount] = useState(12);
 
   function openNewsSearch() {
@@ -298,8 +299,16 @@ export default function News() {
     );
   }, [articles]);
 
+  const guideArticleCount = useMemo(() => {
+    const guideTerms = /\\b(guide|guides|tips|walkthrough|walkthroughs|how[- ]to|beginner|strategy|strategies)\\b/i;
+    return articles.filter((article) =>
+      guideTerms.test([article.title, article.excerpt, article.category].filter(Boolean).join(" "))
+    ).length;
+  }, [articles]);
+
   const filteredArticles = useMemo(() => {
     const query = search.trim().toLowerCase();
+    const guideTerms = /\\b(guide|guides|tips|walkthrough|walkthroughs|how[- ]to|beginner|strategy|strategies)\\b/i;
 
     return articles.filter((article) => {
       const articleCategory =
@@ -310,6 +319,13 @@ export default function News() {
         articleCategory.toLowerCase() === category.toLowerCase();
 
       if (!categoryMatch) {
+        return false;
+      }
+
+      if (
+        contentFocus === "guides" &&
+        !guideTerms.test([article.title, article.excerpt, article.category].filter(Boolean).join(" "))
+      ) {
         return false;
       }
 
@@ -328,7 +344,7 @@ export default function News() {
           value!.toLowerCase().includes(query)
         );
     });
-  }, [articles, category, search]);
+  }, [articles, category, contentFocus, search]);
 
   const sortedArticles = useMemo(() => {
     return [...filteredArticles].sort((a, b) => {
@@ -629,7 +645,10 @@ export default function News() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={() => setCategory("all")}
+                    onClick={() => {
+                      setCategory("all");
+                      setContentFocus("all");
+                    }}
                     className={`
                       rounded-xl
                       border
@@ -650,11 +669,33 @@ export default function News() {
                     All Intel
                   </button>
 
+                  {guideArticleCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategory("all");
+                        setContentFocus("guides");
+                      }}
+                      aria-pressed={contentFocus === "guides"}
+                      className={
+                        "rounded-xl border px-4 py-2.5 text-[10px] font-black uppercase tracking-widest transition-all " +
+                        (contentFocus === "guides"
+                          ? "border-purple-400/50 bg-purple-500/15 text-purple-300"
+                          : "border-white/10 bg-white/5 text-slate-500 hover:border-purple-500/30 hover:text-purple-300")
+                      }
+                    >
+                      Guides &amp; Tips ({guideArticleCount})
+                    </button>
+                  )}
+
                   {categories.map(([name, count]) => (
                     <button
                       key={name}
                       type="button"
-                      onClick={() => setCategory(name)}
+                      onClick={() => {
+                        setCategory(name);
+                        setContentFocus("all");
+                      }}
                       className={`
                         rounded-xl
                         border
@@ -778,6 +819,7 @@ export default function News() {
                     onClick={() => {
                       setSearch("");
                       setCategory("all");
+                      setContentFocus("all");
                     }}
                     className="
                       mt-6
