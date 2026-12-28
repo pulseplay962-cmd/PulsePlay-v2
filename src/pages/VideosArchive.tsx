@@ -60,8 +60,6 @@ export default function VideosArchive() {
   const visibleVideos = filteredVideos.slice(0, visibleCount);
   const hasMore = visibleVideos.length < filteredVideos.length;
 
-  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [search, sortBy]);
-
   return (
     <main className="min-h-[72vh] bg-[#05070d] px-6 py-12 text-white">
       <div className="mx-auto max-w-7xl">
@@ -86,11 +84,11 @@ export default function VideosArchive() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Search archive
-              <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search games or broadcasts" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d1324] px-4 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-cyan-400/60" />
+              <input value={search} onChange={event => { setSearch(event.target.value); setVisibleCount(PAGE_SIZE); }} placeholder="Search games or broadcasts" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d1324] px-4 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-cyan-400/60" />
             </label>
             <label className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Sort archive
-              <select value={sortBy} onChange={event => setSortBy(event.target.value as typeof sortBy)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d1324] px-4 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-cyan-400/60">
+              <select value={sortBy} onChange={event => { setSortBy(event.target.value as typeof sortBy); setVisibleCount(PAGE_SIZE); }} className="mt-2 w-full rounded-lg border border-white/10 bg-[#0d1324] px-4 py-3 text-sm normal-case tracking-normal text-white outline-none focus:border-cyan-400/60">
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
                 <option value="featured">Featured first</option>
