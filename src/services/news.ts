@@ -259,11 +259,11 @@ function normalizeManualNewsTitle(value:string){
         .toLowerCase()
         .replace(/[^a-z0-9]+/g," ")
         .trim()
-        .replace(/\\s+/g," ");
+        .replace(/\s+/g," ");
 }
 
 function normalizeManualNewsUrl(value?:string | null){
-    return String(value || "").trim().replace(/\\/$/,"").toLowerCase();
+    return String(value || "").trim().replace(/\/$/,"").toLowerCase();
 }
 
 export async function addNews(
