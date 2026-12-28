@@ -189,14 +189,14 @@ export default function LatestVideos() {
 
 
             <a
-              href="/streams"
+              href="/videos"
               className="
                 hidden
                 sm:block
               "
             >
               <BrandButton variant="secondary">
-                Broadcast Center →
+                View Full Archive →
               </BrandButton>
             </a>
 
@@ -750,10 +750,10 @@ export default function LatestVideos() {
           "
         >
 
-          <a href="/streams">
+          <a href="/videos">
 
             <BrandButton variant="secondary">
-              Broadcast Center →
+              View Full Archive →
             </BrandButton>
 
           </a>
