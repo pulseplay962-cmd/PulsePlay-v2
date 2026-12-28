@@ -8,9 +8,23 @@ import {
   type Video,
 } from "../../services/videos";
 
+function formatVideoDate(value?: string) {
+  if (!value) return null;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
 export default function LatestVideos() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "featured">("newest");
 
   useEffect(() => {
     async function loadVideos() {
@@ -35,9 +49,24 @@ export default function LatestVideos() {
     loadVideos();
   }, []);
 
+  const sortedVideos = useMemo(() => {
+    return [...videos].sort((a, b) => {
+      if (sortBy === "featured" && Boolean(a.featured) !== Boolean(b.featured)) {
+        return a.featured ? -1 : 1;
+      }
+
+      const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+      const validA = Number.isNaN(timeA) ? 0 : timeA;
+      const validB = Number.isNaN(timeB) ? 0 : timeB;
+
+      return sortBy === "oldest" ? validA - validB : validB - validA;
+    });
+  }, [videos, sortBy]);
+
   const visibleVideos = useMemo(
-    () => videos.slice(0, 6),
-    [videos]
+    () => sortedVideos.slice(0, 6),
+    [sortedVideos]
   );
 
   return (
@@ -177,6 +206,32 @@ export default function LatestVideos() {
 
       </BrandCard>
 
+
+      {!loading && videos.length > 0 && (
+        <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/20 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-cyan-400">
+              Video Archive
+            </p>
+            <p className="mt-1 text-sm text-slate-400">
+              Showing {visibleVideos.length} of {videos.length} available transmissions.
+            </p>
+          </div>
+          <label className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-500">
+            Sort videos
+            <select
+              aria-label="Sort videos"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as "newest" | "oldest" | "featured")}
+              className="rounded-lg border border-cyan-500/20 bg-[#0d1324] px-3 py-2 text-xs font-bold normal-case tracking-normal text-white outline-none focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/10"
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="featured">Featured first</option>
+            </select>
+          </label>
+        </div>
+      )}
 
       {/* =========================
           LOADING STATE
@@ -387,7 +442,9 @@ export default function LatestVideos() {
 
                   <img
                     src={video.thumbnail}
-                    alt={video.title}
+                    alt={`Thumbnail for ${video.title}`}
+                    loading="lazy"
+                    decoding="async"
                     className="
                       h-56
                       w-full
@@ -401,6 +458,8 @@ export default function LatestVideos() {
                 ) : (
 
                   <div
+                    role="img"
+                    aria-label={`Thumbnail unavailable for ${video.title}`}
                     className="
                       flex
                       h-56
@@ -559,30 +618,24 @@ export default function LatestVideos() {
                 "
               >
 
-                <div className="flex items-center gap-3">
-
-                  <span
-                    className="
-                      h-2
-                      w-2
-                      rounded-full
-                      bg-cyan-400
-                    "
-                  />
-
-                  <p
-                    className="
-                      text-[9px]
-                      font-black
-                      uppercase
-                      tracking-[0.3em]
-                      text-slate-500
-                    "
-                  >
-                    Broadcast Transmission
-                  </p>
-
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <span className="h-2 w-2 rounded-full bg-cyan-400" />
+                    <p className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500">
+                      Broadcast Transmission
+                    </p>
+                  </div>
+                  {video.featured && (
+                    <span className="rounded-full border border-pink-400/30 bg-pink-500/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-pink-300">
+                      Featured
+                    </span>
+                  )}
                 </div>
+                {formatVideoDate(video.created_at) && (
+                  <p className="mt-2 text-xs text-slate-500">
+                    Added {formatVideoDate(video.created_at)}
+                  </p>
+                )}
 
 
                 <h3
