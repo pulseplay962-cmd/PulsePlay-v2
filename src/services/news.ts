@@ -102,41 +102,47 @@ export async function getNews(){
 // Get Published News
 // ================================
 
-export async function getPublishedNews(){
+const NEWS_ACTIVE_WINDOW_DAYS = 30;
 
-    const {data,error}=
+function isWithinActiveNewsWindow(article: NewsArticle) {
+    const dateValue = article.published_at || article.created_at;
 
-        await supabase
-            .from("news")
-            .select("*")
-            .eq(
-                "published",
-                "true"
-            )
-            .eq(
-                "status",
-                "published"
-            )
-            .order(
-                "created_at",
-                {
-                    ascending:false
-                }
-            );
-
-
-    if(error){
-
-        throw error;
-
+    // Keep records with missing or invalid dates visible rather than hiding them unexpectedly.
+    if (!dateValue) {
+        return true;
     }
 
+    const publishedTime = new Date(dateValue).getTime();
 
-    return (data || []) as NewsArticle[];
+    if (!Number.isFinite(publishedTime)) {
+        return true;
+    }
 
+    const ageInMilliseconds = Date.now() - publishedTime;
+    const activeWindowMilliseconds =
+        NEWS_ACTIVE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+
+    return ageInMilliseconds < activeWindowMilliseconds;
 }
 
+export async function getPublishedNews(options: { includeArchived?: boolean } = {}) {
+    const { data, error } = await supabase
+        .from("news")
+        .select("*")
+        .eq("published", "true")
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
 
+    if (error) {
+        throw error;
+    }
+
+    const articles = (data || []) as NewsArticle[];
+
+    return options.includeArchived
+        ? articles
+        : articles.filter(isWithinActiveNewsWindow);
+}
 
 
 
@@ -178,7 +184,7 @@ export async function getFeaturedNews(){
     }
 
 
-    return (data || []) as NewsArticle[];
+    return ((data || []) as NewsArticle[]).filter(isWithinActiveNewsWindow);
 
 }
 

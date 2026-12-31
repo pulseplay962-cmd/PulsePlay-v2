@@ -4,6 +4,18 @@ import BrandCard from "../components/ui/BrandCard";
 import BrandButton from "../components/ui/BrandButton";
 import { getPublishedNews, type NewsArticle } from "../services/news";
 
+const NEWS_ACTIVE_WINDOW_DAYS = 30;
+
+function isArchivedArticle(article: NewsArticle) {
+  const dateValue = article.published_at || article.created_at;
+  if (!dateValue) return false;
+
+  const publishedTime = new Date(dateValue).getTime();
+  if (!Number.isFinite(publishedTime)) return false;
+
+  return Date.now() - publishedTime >= NEWS_ACTIVE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+
 function formatDate(value?: string | null) {
   if (!value) return "DATE UNKNOWN";
   const date = new Date(value);
@@ -19,7 +31,7 @@ export default function NewsSearch() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getPublishedNews()
+    getPublishedNews({ includeArchived: true })
       .then(setArticles)
       .catch((err) => {
         console.error("NEWS SEARCH LOAD ERROR:", err);
@@ -50,7 +62,7 @@ export default function NewsSearch() {
             <div>
               <p className="text-xs font-black uppercase tracking-[0.4em] text-cyan-400">PulsePlay Intelligence Network</p>
               <h1 className="mt-3 text-4xl font-black pp-gradient-text md:text-6xl">Search Gaming Intel</h1>
-              <p className="mt-4 max-w-2xl text-slate-400">Find published stories without scrolling through the entire news archive.</p>
+              <p className="mt-4 max-w-2xl text-slate-400">Search all published stories, including archived reports older than 30 days.</p>
             </div>
             <button type="button" onClick={() => window.close()} className="text-xs font-black uppercase tracking-widest text-slate-500 hover:text-white">Close Search Window</button>
           </div>
@@ -87,6 +99,11 @@ export default function NewsSearch() {
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">
                         {formatDate(article.published_at || article.created_at)}
                       </span>
+                      {isArchivedArticle(article) && (
+                        <span className="rounded-full border border-purple-400/20 bg-purple-500/10 px-3 py-1 text-[9px] font-black uppercase tracking-widest text-purple-300">
+                          Archive
+                        </span>
+                      )}
                     </div>
                     <h2 className="mt-3 text-2xl font-black text-white">{article.title}</h2>
                     {article.excerpt && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-400">{article.excerpt}</p>}
