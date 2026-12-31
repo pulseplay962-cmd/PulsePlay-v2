@@ -1,7 +1,41 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { getSettings } from "../../services/settings";
 import BrandButton from "../ui/BrandButton";
 
+const DEFAULT_TITLE = "PULSEPLAY";
+const DEFAULT_SUBTITLE = "The Pulse of Gaming";
+
 export default function Hero() {
+  const [heroTitle, setHeroTitle] = useState(DEFAULT_TITLE);
+  const [heroSubtitle, setHeroSubtitle] = useState(DEFAULT_SUBTITLE);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadBranding() {
+      try {
+        const data = await getSettings();
+        if (!active) return;
+
+        const values = new Map<string, string>(
+          data.map((item: { key: string; value: string | null }) => [item.key, item.value ?? ""]),
+        );
+
+        setHeroTitle(values.get("hero_title")?.trim() || DEFAULT_TITLE);
+        setHeroSubtitle(values.get("hero_subtitle")?.trim() || DEFAULT_SUBTITLE);
+      } catch (error) {
+        // Keep the branded defaults visible if settings cannot be reached.
+        console.error("Unable to load homepage branding settings:", error);
+      }
+    }
+
+    loadBranding();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section className="relative overflow-hidden py-16 md:py-24">
       <div className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-r from-purple-600/25 via-cyan-500/15 to-pink-500/20 blur-3xl" />
@@ -18,12 +52,12 @@ export default function Hero() {
             Gaming News • Releases • Gameplay • Community
           </p>
 
-          <h1 className="mt-4 text-6xl font-black leading-none tracking-tight pp-gradient-text sm:text-7xl md:text-9xl">
-            PULSEPLAY
+          <h1 className="mt-4 break-words text-6xl font-black leading-none tracking-tight pp-gradient-text sm:text-7xl md:text-9xl">
+            {heroTitle}
           </h1>
 
-          <h2 className="mt-5 text-2xl font-black uppercase tracking-[0.12em] text-white md:text-4xl">
-            The Pulse of Gaming
+          <h2 className="mt-5 break-words text-2xl font-black uppercase tracking-[0.12em] text-white md:text-4xl">
+            {heroSubtitle}
           </h2>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">

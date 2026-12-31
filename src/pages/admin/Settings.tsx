@@ -5,11 +5,11 @@ type SettingsMap = Record<string, string>;
 
 const sections = [
   {
-    title: "Homepage & identity",
-    description: "Control the main message visitors see when they arrive at PulsePlay.",
+    title: "Homepage branding",
+    description: "Update the PulsePlay name treatment and tagline shown in the homepage hero.",
     fields: [
-      { key: "hero_title", label: "Hero Title", help: "The main homepage headline.", kind: "text" },
-      { key: "hero_subtitle", label: "Hero Subtitle", help: "The supporting line beneath the headline.", kind: "text" },
+      { key: "hero_title", label: "Hero Title", help: "The large brand title displayed in the homepage hero.", kind: "text" },
+      { key: "hero_subtitle", label: "Hero Subtitle", help: "The tagline displayed directly beneath the brand title.", kind: "text" },
       { key: "website_url", label: "Website URL", help: "The public address for PulsePlay.online.", kind: "url" },
     ],
   },
@@ -177,6 +177,19 @@ export default function Settings() {
               </div>
             </section>
           ))}
+
+          <section className="overflow-hidden rounded-xl border border-cyan-400/20 bg-[#0b1020] p-6 md:p-8" aria-labelledby="hero-preview-title">
+            <div className="mb-5">
+              <p className="text-xs font-black uppercase tracking-[0.25em] text-cyan-400">Live preview</p>
+              <h2 id="hero-preview-title" className="mt-2 text-xl font-bold text-white">Homepage hero preview</h2>
+              <p className="mt-2 text-sm text-slate-400">Preview of the brand title and tagline using your current edits. The public homepage changes only after you save.</p>
+            </div>
+            <div className="rounded-xl border border-purple-400/20 bg-gradient-to-r from-purple-950/40 via-[#0b1020] to-cyan-950/30 px-5 py-10 text-center">
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-cyan-300">PulsePlay Online</p>
+              <h3 className="mt-4 break-words text-4xl font-black tracking-tight text-white sm:text-5xl">{settings.hero_title?.trim() || "PULSEPLAY"}</h3>
+              <p className="mt-3 text-lg font-bold text-purple-200">{settings.hero_subtitle?.trim() || "The Pulse of Gaming"}</p>
+            </div>
+          </section>
 
           <div className="sticky bottom-4 flex flex-col gap-3 rounded-xl border border-slate-700 bg-[#0d1324]/95 p-4 shadow-xl backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <div aria-live="polite" className="text-sm">
