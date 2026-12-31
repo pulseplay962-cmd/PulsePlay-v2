@@ -9,6 +9,14 @@ import SignupPanel from "../components/community/SignupPanel";
 
 const networkDestinations = [
   {
+    eyebrow: "FEATURED CREATOR",
+    title: "Veiltactician Hub",
+    description: "Follow the featured creator, broadcasts, and gameplay.",
+    href: "/veiltactician",
+    accent: "purple",
+    icon: "🎥",
+  },
+  {
     eyebrow: "DISCOVER",
     title: "Explore Games",
     description: "Browse featured games and find your next mission.",
@@ -138,6 +146,24 @@ export default function Home() {
     <>
       <Hero />
       <NetworkNavigation />
+
+      <section className="mx-auto max-w-7xl px-6 py-8 md:py-12" aria-labelledby="featured-creator-heading">
+        <div className="relative overflow-hidden rounded-3xl border border-purple-400/20 bg-gradient-to-r from-purple-950/40 via-[#0b1020] to-cyan-950/30 p-6 md:p-9">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-purple-500/10 blur-3xl" />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-purple-300">Featured Creator</p>
+              <h2 id="featured-creator-heading" className="mt-2 text-3xl font-black text-white md:text-4xl">Meet Veiltactician</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
+                Follow gameplay, broadcasts, and creator updates from the face of PulsePlay's featured gaming channel.
+              </p>
+            </div>
+            <NavLink to="/veiltactician" className="shrink-0 rounded-xl border border-purple-300/30 bg-purple-400/10 px-5 py-3 text-center text-sm font-black text-purple-200 transition hover:border-purple-200/60 hover:bg-purple-400/20">
+              Enter Creator Hub →
+            </NavLink>
+          </div>
+        </div>
+      </section>
 
       <section
         aria-label="Veiltactician live stream"
