@@ -65,6 +65,11 @@ export default function Settings() {
         data.forEach((item: { key: string; value: string | null }) => {
           map[item.key] = item.value ?? "";
         });
+        map.homepage_logo_url ??= "";
+        map.homepage_featured_games_enabled ??= "true";
+        map.homepage_featured_games_limit ??= "6";
+        map.homepage_announcement_enabled ??= "false";
+        map.homepage_announcement_message ??= "";
         setSettings(map);
         setLoadError("");
       } catch (err) {
