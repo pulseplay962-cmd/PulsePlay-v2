@@ -184,7 +184,7 @@ export async function getFeaturedNews(){
     }
 
 
-    return (data || []) as NewsArticle[];
+    return ((data || []) as NewsArticle[]).filter(isWithinActiveNewsWindow);
 
 }
 
