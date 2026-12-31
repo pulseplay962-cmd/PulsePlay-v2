@@ -6,6 +6,9 @@ const API_URL = (
 
 type SettingRow = { key: string; value: string | null };
 
+let settingsCache: SettingRow[] | null = null;
+let settingsRequest: Promise<SettingRow[]> | null = null;
+
 async function readResponse(response: Response) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.success === false) {
@@ -15,9 +18,22 @@ async function readResponse(response: Response) {
 }
 
 export async function getSettings(): Promise<SettingRow[]> {
-  const response = await fetch(`${API_URL}/api/settings`);
-  const payload = await readResponse(response);
-  return Array.isArray(payload.settings) ? payload.settings : [];
+  if (settingsCache) return settingsCache;
+  if (settingsRequest) return settingsRequest;
+
+  settingsRequest = (async () => {
+    const response = await fetch(`${API_URL}/api/settings`);
+    const payload = await readResponse(response);
+    const rows = Array.isArray(payload.settings) ? payload.settings : [];
+    settingsCache = rows;
+    return rows;
+  })();
+
+  try {
+    return await settingsRequest;
+  } finally {
+    settingsRequest = null;
+  }
 }
 
 export async function updateSetting(key: string, value: string): Promise<void> {
@@ -38,4 +54,5 @@ export async function updateSetting(key: string, value: string): Promise<void> {
   });
 
   await readResponse(response);
+  settingsCache = null;
 }
