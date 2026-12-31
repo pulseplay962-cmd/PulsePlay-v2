@@ -6,6 +6,7 @@ import BrandButton from "../components/ui/BrandButton";
 
 import {
   getGameById,
+  isGameListingActive,
   type Game,
 } from "../services/games";
 
@@ -313,6 +314,12 @@ export default function GameDetails() {
           setErrorMessage(
             `No game was found with ID: ${id}`
           );
+          return;
+        }
+
+        if (!isGameListingActive(data)) {
+          setGame(null);
+          setErrorMessage("This game listing has expired and is no longer available in the public Game Hub.");
           return;
         }
 
