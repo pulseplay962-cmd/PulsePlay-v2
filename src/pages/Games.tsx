@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import BrandCard from "../components/ui/BrandCard";
-import { getGames, type Game } from "../services/games";
+import { getGames, isGameListingActive, type Game } from "../services/games";
 
 type GameFilter = "all" | "featured" | "upcoming" | "released";
 type GameSort = "featured" | "az" | "newest" | "release";
@@ -228,7 +228,7 @@ export default function Games() {
   }, []);
 
   const activeGames = useMemo(
-    () => games.filter((game) => getGameStatus(game) !== "archived"),
+    () => games.filter((game) => getGameStatus(game) !== "archived" && isGameListingActive(game)),
     [games]
   );
 
