@@ -53,7 +53,7 @@ export function isGameListingActive(
   if (!createdAt) return true;
 
   // The games.created_at column is timestamp without time zone and is stored in UTC.
-  const normalized = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(createdAt)
+  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(createdAt)
     ? createdAt
     : `${createdAt.replace(" ", "T")}Z`;
   const listedAt = Date.parse(normalized);
