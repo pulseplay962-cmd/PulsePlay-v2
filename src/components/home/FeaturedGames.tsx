@@ -60,8 +60,6 @@ export default function FeaturedGames() {
     loadGames();
   }, []);
 
-  if (!enabled && !loading) return null;
-
   const intelligence = useMemo(() => {
     const upcoming = games.filter(
       (game) => game.status === "upcoming"
@@ -77,6 +75,8 @@ export default function FeaturedGames() {
       released,
     };
   }, [games]);
+
+  if (!enabled && !loading) return null;
 
   if (loading) {
     return (
