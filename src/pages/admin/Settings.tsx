@@ -14,6 +14,17 @@ const sections = [
     ],
   },
   {
+    title: "Homepage display",
+    description: "Control the logo, featured game panel, and announcement shown on the public homepage.",
+    fields: [
+      { key: "homepage_logo_url", label: "Logo Image URL", help: "Optional HTTPS image URL for the PulsePlay logo in the site navigation. Leave blank to use the built-in PP mark.", kind: "url" },
+      { key: "homepage_featured_games_enabled", label: "Show Featured Games", help: "Turn the homepage Featured Games section on or off.", kind: "toggle" },
+      { key: "homepage_featured_games_limit", label: "Featured Games Count", help: "Choose how many featured games appear (1–12).", kind: "number" },
+      { key: "homepage_announcement_enabled", label: "Show Announcement", help: "Display the announcement banner above the homepage hero.", kind: "toggle" },
+      { key: "homepage_announcement_message", label: "Announcement Message", help: "Short public message shown in the homepage announcement banner (240 characters max).", kind: "textarea" },
+    ],
+  },
+  {
     title: "Streaming & community",
     description: "Keep your creator and community destinations up to date.",
     fields: [
@@ -32,7 +43,7 @@ const sections = [
   },
 ] as const;
 
-const urlKeys = new Set(["website_url", "amazon_url", "throne_url", "discord_url", "youtube_url"]);
+const urlKeys = new Set(["website_url", "amazon_url", "throne_url", "discord_url", "youtube_url", "homepage_logo_url"]);
 
 export default function Settings() {
   const [settings, setSettings] = useState<SettingsMap>({});
@@ -93,6 +104,13 @@ export default function Settings() {
           return "Please enter a complete URL beginning with https:// or http://.";
         }
       }
+    }
+    if ((settings.homepage_announcement_message || "").length > 240) {
+      return "Announcement messages must be 240 characters or fewer.";
+    }
+    const gameLimit = Number(settings.homepage_featured_games_limit || "6");
+    if (!Number.isInteger(gameLimit) || gameLimit < 1 || gameLimit > 12) {
+      return "Featured games count must be a whole number from 1 to 12.";
     }
     return "";
   }
@@ -161,16 +179,40 @@ export default function Settings() {
                     <label htmlFor={field.key} className="mb-2 block text-sm font-bold text-slate-100">
                       {field.label}
                     </label>
-                    <input
-                      id={field.key}
-                      type={field.kind === "url" ? "url" : "text"}
-                      inputMode={field.kind === "url" ? "url" : "text"}
-                      autoComplete="off"
-                      value={settings[field.key] || ""}
-                      onChange={(event) => update(field.key, event.target.value)}
-                      placeholder={field.kind === "url" ? "https://" : ""}
-                      className="w-full rounded-lg border border-slate-700 bg-[#1f2937] p-3 text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-                    />
+                    {field.kind === "toggle" ? (
+                      <label className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-700 bg-[#1f2937] px-3 text-sm font-semibold text-slate-100">
+                        <input
+                          id={field.key}
+                          type="checkbox"
+                          checked={(settings[field.key] || "false") === "true"}
+                          onChange={(event) => update(field.key, event.target.checked ? "true" : "false")}
+                          className="h-5 w-5 accent-cyan-400"
+                        />
+                        {settings[field.key] === "true" ? "Enabled" : "Disabled"}
+                      </label>
+                    ) : field.kind === "textarea" ? (
+                      <textarea
+                        id={field.key}
+                        rows={3}
+                        maxLength={240}
+                        value={settings[field.key] || ""}
+                        onChange={(event) => update(field.key, event.target.value)}
+                        className="w-full resize-y rounded-lg border border-slate-700 bg-[#1f2937] p-3 text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                      />
+                    ) : (
+                      <input
+                        id={field.key}
+                        type={field.kind === "url" ? "url" : field.kind === "number" ? "number" : "text"}
+                        inputMode={field.kind === "url" ? "url" : "text"}
+                        min={field.kind === "number" ? 1 : undefined}
+                        max={field.kind === "number" ? 12 : undefined}
+                        autoComplete="off"
+                        value={settings[field.key] || ""}
+                        onChange={(event) => update(field.key, event.target.value)}
+                        placeholder={field.kind === "url" ? "https://" : ""}
+                        className="w-full rounded-lg border border-slate-700 bg-[#1f2937] p-3 text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                      />
+                    )}
                     <p className="mt-2 text-xs leading-5 text-slate-400">{field.help}</p>
                   </div>
                 ))}
