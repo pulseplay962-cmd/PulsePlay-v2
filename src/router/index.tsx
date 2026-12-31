@@ -14,6 +14,7 @@ import Home from "../pages/Home";
 import GamesPage from "../pages/Games";
 import GameDetails from "../pages/GameDetails";
 import Streams from "../pages/Streams";
+import VeiltacticianHub from "../pages/VeiltacticianHub";
 import VideosArchive from "../pages/VideosArchive";
 import Store from "../pages/Store";
 import GamingGear from "../pages/GamingGear";
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
       { path: "games", element: <GamesPage /> },
       { path: "games/:id", element: <GameDetails /> },
       { path: "streams", element: <Streams /> },
+      { path: "veiltactician", element: <VeiltacticianHub /> },
       { path: "videos", element: <VideosArchive /> },
       { path: "store", element: <Store /> },
       { path: "gaming-gear", element: <GamingGear /> },
