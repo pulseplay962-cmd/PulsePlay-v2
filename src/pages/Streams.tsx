@@ -156,6 +156,22 @@ export default function Streams() {
           </div>
         </section>
 
+        <section className="mb-12 overflow-hidden rounded-[2rem] border border-cyan-400/20 bg-gradient-to-r from-cyan-950/30 via-[#080b14] to-purple-950/30 p-7 sm:p-9">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-3xl">
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-cyan-300">Support the Creator</p>
+              <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">Help Build the Next Level</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-300">
+                Contributions help Veiltactician build a stronger gaming and streaming setup, including the equipment needed to create more gameplay, broadcasts, and PulsePlay content. Support is completely optional and appreciated.
+              </p>
+            </div>
+            <a href="https://gofund.me/1db375509" target="_blank" rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 px-6 py-4 text-sm font-black text-[#05070d] transition hover:brightness-110">
+              Support the Mission ↗
+            </a>
+          </div>
+        </section>
+
         <section className="mb-12 grid gap-6 lg:grid-cols-2">
           <BrandCard className="border-purple-400/20">
             <p className="text-xs font-black uppercase tracking-[0.35em] text-purple-300">Upcoming broadcasts</p>
