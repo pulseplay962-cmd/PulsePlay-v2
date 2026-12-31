@@ -8,6 +8,7 @@ export default function Navbar() {
     { name: "Home", icon: "🏠", path: "/" },
     { name: "Games", icon: "🎮", path: "/games" },
     { name: "Streams", icon: "📡", path: "/streams" },
+    { name: "Veiltactician", icon: "🎥", path: "/veiltactician" },
     { name: "Store", icon: "🛒", path: "/store" },
     { name: "Gaming Gear", icon: "⚡", path: "/gaming-gear" },
     { name: "Latest Transmissions", icon: "📡", path: "/transmissions" },
