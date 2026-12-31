@@ -185,7 +185,7 @@ export default function Settings() {
                       {field.label}
                     </label>
                     {field.kind === "toggle" ? (
-                      <label className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-700 bg-[#1f2937] px-3 text-sm font-semibold text-slate-100">
+                      <div className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-700 bg-[#1f2937] px-3 text-sm font-semibold text-slate-100">
                         <input
                           id={field.key}
                           type="checkbox"
@@ -194,7 +194,7 @@ export default function Settings() {
                           className="h-5 w-5 accent-cyan-400"
                         />
                         {settings[field.key] === "true" ? "Enabled" : "Disabled"}
-                      </label>
+                      </div>
                     ) : field.kind === "textarea" ? (
                       <textarea
                         id={field.key}
