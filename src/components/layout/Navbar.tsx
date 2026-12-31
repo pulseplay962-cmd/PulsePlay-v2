@@ -1,8 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getSettings } from "../../services/settings";
 import { NavLink } from "react-router-dom";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [logoUrl, setLogoUrl] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getSettings()
+      .then((data) => {
+        if (!active) return;
+        const logo = data.find((item) => item.key === "homepage_logo_url")?.value?.trim() || "";
+        setLogoUrl(logo);
+      })
+      .catch((error) => console.error("Unable to load PulsePlay logo setting:", error));
+    return () => { active = false; };
+  }, []);
 
   const links = [
     { name: "Home", icon: "🏠", path: "/" },
@@ -32,9 +46,18 @@ export default function Navbar() {
 
         <div className="flex items-center justify-between gap-4 px-6 py-4">
           <NavLink to="/" onClick={() => setOpen(false)} className="group flex shrink-0 items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-cyan-400 font-black text-black shadow-[0_0_35px_rgba(34,211,238,.45)] transition-all duration-300 group-hover:rotate-6 group-hover:scale-110">
-              PP
-            </div>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt="PulsePlay logo"
+                className="h-14 w-14 rounded-2xl object-contain shadow-[0_0_35px_rgba(34,211,238,.25)] transition-transform duration-300 group-hover:scale-105"
+                onError={() => setLogoUrl("")}
+              />
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-cyan-400 font-black text-black shadow-[0_0_35px_rgba(34,211,238,.45)] transition-all duration-300 group-hover:rotate-6 group-hover:scale-110">
+                PP
+              </div>
+            )}
             <div>
               <h1 className="text-3xl font-black pp-gradient-text">PulsePlay</h1>
               <p className="text-[11px] uppercase tracking-[.45em] text-cyan-400">Gaming Command Center</p>

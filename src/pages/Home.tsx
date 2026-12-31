@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import Hero from "../components/home/Hero";
+import AnnouncementBanner from "../components/home/AnnouncementBanner";
 import FeaturedGames from "../components/home/FeaturedGames";
 import TwitchSection from "../components/home/TwitchSection";
 import LatestVideos from "../components/home/LatestVideos";
@@ -144,6 +145,7 @@ function NetworkNavigation() {
 export default function Home() {
   return (
     <>
+      <AnnouncementBanner />
       <Hero />
       <NetworkNavigation />
 

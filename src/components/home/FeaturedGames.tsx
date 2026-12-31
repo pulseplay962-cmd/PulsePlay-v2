@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import BrandCard from "../ui/BrandCard";
 import BrandButton from "../ui/BrandButton";
+import { getSettings } from "../../services/settings";
 
 import {
   getGames,
@@ -12,12 +13,20 @@ import {
 export default function FeaturedGames() {
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
+  const [enabled, setEnabled] = useState(true);
 
   async function loadGames() {
     try {
       setLoading(true);
 
-      const data = await getGames();
+      const [data, settingsData] = await Promise.all([getGames(), getSettings()]);
+      const settings = new Map(settingsData.map((item) => [item.key, item.value ?? ""]));
+      const showFeatured = settings.get("homepage_featured_games_enabled") !== "false";
+      const requestedLimit = Number(settings.get("homepage_featured_games_limit") || "6");
+      const safeLimit = Number.isInteger(requestedLimit) && requestedLimit >= 1 && requestedLimit <= 12
+        ? requestedLimit
+        : 6;
+      setEnabled(showFeatured);
 
       const featuredGames = (data || [])
         .filter((game) => game.featured)
@@ -32,7 +41,7 @@ export default function FeaturedGames() {
 
           return aDate - bDate;
         })
-        .slice(0, 6);
+        .slice(0, safeLimit);
 
       setGames(featuredGames);
     } catch (error) {
@@ -66,6 +75,8 @@ export default function FeaturedGames() {
       released,
     };
   }, [games]);
+
+  if (!enabled && !loading) return null;
 
   if (loading) {
     return (
