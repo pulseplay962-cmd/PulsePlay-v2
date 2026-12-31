@@ -76,6 +76,7 @@ export default function Footer() {
               <a href={socials.twitch} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-cyan-400">🎥 Twitch</a>
               <a href={socials.facebook} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-cyan-400">📘 Facebook</a>
               <a href={socials.throne} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-cyan-400">🎁 Creator Support</a>
+              <a href="https://gofund.me/1db375509" target="_blank" rel="noopener noreferrer" className="text-slate-400 transition hover:text-cyan-400">💜 Support PulsePlay & Veiltactician</a>
               <a href={socials.amazon} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-cyan-400">⚙️ Gear Armory</a>
             </div>
           </div>
