@@ -15,7 +15,7 @@ export default function Hero() {
           </div>
 
           <p className="mt-10 text-xs font-black uppercase tracking-[0.4em] text-purple-300 md:text-sm">
-            Gaming • Streaming • Community
+            Gaming News • Releases • Gameplay • Community
           </p>
 
           <h1 className="mt-4 text-6xl font-black leading-none tracking-tight pp-gradient-text sm:text-7xl md:text-9xl">
@@ -23,26 +23,25 @@ export default function Hero() {
           </h1>
 
           <h2 className="mt-5 text-2xl font-black uppercase tracking-[0.12em] text-white md:text-4xl">
-            Your Gaming Command Center
+            The Pulse of Gaming
           </h2>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
-            Come for the games. Stay for the streams, stories, gear, and community.
-            PulsePlay brings it all together in one place.
+            Your destination for gaming news, upcoming releases, gameplay, creator broadcasts, and a community built around the games you love.
           </p>
 
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <NavLink to="/streams">
-              <BrandButton variant="primary">📡 Watch Live</BrandButton>
+            <NavLink to="/news">
+              <BrandButton variant="primary">📰 Explore Gaming News</BrandButton>
             </NavLink>
-            <NavLink to="/games">
-              <BrandButton variant="secondary">🎮 Explore Games</BrandButton>
+            <NavLink to="/veiltactician">
+              <BrandButton variant="secondary">🎥 Meet Veiltactician</BrandButton>
             </NavLink>
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 text-xs font-black uppercase tracking-widest text-slate-500">
-            <NavLink to="/transmissions" className="rounded-full border border-pink-400/15 bg-pink-400/5 px-4 py-2 transition hover:border-pink-400/40 hover:text-pink-300">
-              📡 Latest Transmissions
+            <NavLink to="/veiltactician" className="rounded-full border border-pink-400/15 bg-pink-400/5 px-4 py-2 transition hover:border-pink-400/40 hover:text-pink-300">
+              🎥 Featured Creator: Veiltactician
             </NavLink>
             <NavLink to="/community" className="rounded-full border border-cyan-400/15 bg-cyan-400/5 px-4 py-2 transition hover:border-cyan-400/40 hover:text-cyan-300">
               🌐 Community
