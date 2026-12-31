@@ -127,7 +127,7 @@ function GameCard({
           </div>
         </div>
 
-        <div className="flex h-[220px] flex-col p-5 sm:p-6">
+        <div className="flex min-h-[220px] flex-col p-5 sm:p-6">
           <div className="flex flex-wrap gap-2">
             {game.category && (
               <span className="rounded-full border border-cyan-500/20 bg-cyan-500/5 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-cyan-300">
@@ -367,9 +367,12 @@ export default function Games() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
-                Discover featured titles, upcoming releases, and the games
-                powering the PulsePlay community.
+                Discover the games shaping the conversation. Explore featured picks, track upcoming releases, and find your next adventure across the PulsePlay gaming network.
               </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a href="#game-library" className="rounded-xl bg-cyan-400 px-5 py-3 text-xs font-black uppercase tracking-[0.16em] text-[#061018] transition hover:bg-cyan-300">Explore game library ↓</a>
+                <a href="#spotlight" className="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs font-black uppercase tracking-[0.16em] text-white transition hover:border-purple-300/40 hover:bg-white/10">View featured games</a>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-green-500/20 bg-black/30 p-5 backdrop-blur-sm">
@@ -429,7 +432,7 @@ export default function Games() {
         ) : (
           <>
             {featuredGames.length > 0 && (
-              <section className="mb-12">
+              <section id="spotlight" className="mb-12 scroll-mt-28">
                 <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.35em] text-yellow-400">
@@ -452,7 +455,7 @@ export default function Games() {
               </section>
             )}
 
-            <section>
+            <section id="game-library" className="scroll-mt-28">
               <div className="mb-6">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                   <div>
@@ -466,7 +469,7 @@ export default function Games() {
                       Game Library
                     </h2>
                     <p className="mt-2 text-sm text-slate-500">
-                      Search and filter the complete PulsePlay game database.
+                      Find titles by name, genre, category, platform, or release status.
                     </p>
                   </div>
 
