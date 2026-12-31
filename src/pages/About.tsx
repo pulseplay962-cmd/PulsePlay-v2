@@ -707,6 +707,22 @@ export default function About() {
         </section>
 
 
+        <section className="mb-16 rounded-[2rem] border border-purple-400/20 bg-gradient-to-r from-purple-950/20 via-[#080b14] to-cyan-950/20 p-7 sm:p-9">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-3xl">
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-purple-300">Community-Powered Growth</p>
+              <h2 className="mt-3 text-2xl font-black text-white">Support PulsePlay & Veiltactician</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-400">
+                If you believe in what we are building, you can help support the creator equipment and resources behind our gaming and streaming content. Every contribution is optional and appreciated.
+              </p>
+            </div>
+            <a href="https://gofund.me/1db375509" target="_blank" rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl border border-purple-400/30 bg-purple-500/10 px-6 py-4 text-sm font-black text-purple-200 transition hover:bg-purple-500/20">
+              Support the Mission ↗
+            </a>
+          </div>
+        </section>
+
         {/* =====================================
             FUTURE VISION
         ====================================== */}
