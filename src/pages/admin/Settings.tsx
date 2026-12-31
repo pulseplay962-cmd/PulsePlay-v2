@@ -225,6 +225,43 @@ export default function Settings() {
             </section>
           ))}
 
+          <section className="rounded-xl border border-purple-400/20 bg-[#0b1020] p-6 md:p-8" aria-labelledby="homepage-elements-preview-title">
+            <div className="mb-5">
+              <p className="text-xs font-black uppercase tracking-[0.25em] text-purple-300">Preview</p>
+              <h2 id="homepage-elements-preview-title" className="mt-2 text-xl font-bold text-white">Homepage display preview</h2>
+              <p className="mt-2 text-sm text-slate-400">See how your logo and announcement will appear. The public homepage changes only after saving.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="rounded-xl border border-white/10 bg-[#111827] p-5">
+                <p className="mb-4 text-xs font-black uppercase tracking-widest text-slate-400">Navigation logo</p>
+                <div className="flex min-h-24 items-center gap-4">
+                  {settings.homepage_logo_url?.trim() ? (
+                    <img src={settings.homepage_logo_url.trim()} alt="PulsePlay logo preview" className="h-20 w-20 rounded-xl bg-black/40 object-contain p-2" />
+                  ) : (
+                    <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 via-purple-500 to-cyan-400 text-2xl font-black text-black">PP</div>
+                  )}
+                  <div>
+                    <p className="text-xl font-black text-white">PulsePlay</p>
+                    <p className="text-[10px] uppercase tracking-widest text-cyan-300">Gaming Command Center</p>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#111827] p-5">
+                <p className="mb-4 text-xs font-black uppercase tracking-widest text-slate-400">Announcement banner</p>
+                {settings.homepage_announcement_enabled === "true" && settings.homepage_announcement_message?.trim() ? (
+                  <div className="rounded-lg border border-cyan-400/25 bg-gradient-to-r from-purple-950/70 to-cyan-950/60 px-4 py-5 text-center">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-cyan-300">PulsePlay Network Announcement</p>
+                    <p className="mt-2 text-sm font-semibold leading-6 text-white">{settings.homepage_announcement_message.trim()}</p>
+                  </div>
+                ) : (
+                  <div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-700 px-4 text-center text-sm text-slate-500">
+                    Announcement is currently disabled or has no message.
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
           <section className="overflow-hidden rounded-xl border border-cyan-400/20 bg-[#0b1020] p-6 md:p-8" aria-labelledby="hero-preview-title">
             <div className="mb-5">
               <p className="text-xs font-black uppercase tracking-[0.25em] text-cyan-400">Live preview</p>
