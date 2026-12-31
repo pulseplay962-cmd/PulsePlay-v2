@@ -40,6 +40,29 @@ export type Game = {
   updated_at?: string;
 };
 
+/**
+ * Public game listings expire 30 days after they are first added.
+ * Records with missing/invalid timestamps remain visible rather than
+ * being hidden unexpectedly. Database rows are never deleted.
+ */
+export function isGameListingActive(
+  game: Pick<Game, "created_at">,
+  now = Date.now(),
+): boolean {
+  const createdAt = game.created_at?.trim();
+  if (!createdAt) return true;
+
+  // The games.created_at column is timestamp without time zone and is stored in UTC.
+  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(createdAt)
+    ? createdAt
+    : `${createdAt.replace(" ", "T")}Z`;
+  const listedAt = Date.parse(normalized);
+  if (!Number.isFinite(listedAt)) return true;
+
+  const listingLifetimeMs = 30 * 24 * 60 * 60 * 1000;
+  return now - listedAt < listingLifetimeMs;
+}
+
 /*
  * =========================
  * GET ALL GAMES
