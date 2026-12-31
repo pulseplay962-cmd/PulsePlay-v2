@@ -14,7 +14,6 @@ import Home from "../pages/Home";
 import GamesPage from "../pages/Games";
 import GameDetails from "../pages/GameDetails";
 import Streams from "../pages/Streams";
-import VeiltacticianHub from "../pages/VeiltacticianHub";
 import VideosArchive from "../pages/VideosArchive";
 import Store from "../pages/Store";
 import GamingGear from "../pages/GamingGear";
@@ -53,8 +52,9 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "games", element: <GamesPage /> },
       { path: "games/:id", element: <GameDetails /> },
+      // Both legacy destinations intentionally resolve to the same unified page.
       { path: "streams", element: <Streams /> },
-      { path: "veiltactician", element: <VeiltacticianHub /> },
+      { path: "veiltactician", element: <Streams /> },
       { path: "videos", element: <VideosArchive /> },
       { path: "store", element: <Store /> },
       { path: "gaming-gear", element: <GamingGear /> },
@@ -74,12 +74,7 @@ const router = createBrowserRouter([
       { path: "media-kit", element: <MediaKit /> },
     ],
   },
-
-  {
-    path: "/admin/login",
-    element: <Login />,
-  },
-
+  { path: "/admin/login", element: <Login /> },
   {
     path: "/admin",
     element: (
@@ -104,11 +99,7 @@ const router = createBrowserRouter([
       { path: "settings", element: <Settings /> },
     ],
   },
-
-  {
-    path: "*",
-    element: <NotFound />,
-  },
+  { path: "*", element: <NotFound /> },
 ]);
 
 export default router;
